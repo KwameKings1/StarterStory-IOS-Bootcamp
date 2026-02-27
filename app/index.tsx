@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Pressable, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const nextPath = `/onboarding1`;
 const loginPath = `/login`;
@@ -8,34 +8,34 @@ const loginPath = `/login`;
 export default function Start() {
   const router = useRouter();
   return (
-    <View style={styles.container}>
-      <View style={styles.flexGrow} />
-      <View style={styles.kywBox}>
-        <Text style={styles.kywText}>AN</Text>
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        <View style={styles.flexGrow} />
+        <Image source={require('../assets/images/icon.png')} style={styles.logoLarge} />
+        <Text style={styles.title}>Boafo</Text>
+        <Text style={styles.subtitle}>Your companion{'\n'}for home repairs</Text>
+        <View style={styles.flexGrow} />
+        <TouchableOpacity style={styles.button} onPress={() => router.push(nextPath)} activeOpacity={0.85}>
+          <Text style={styles.buttonText}>Get Started</Text>
+        </TouchableOpacity>
+        <Pressable onPress={() => router.push(loginPath)} hitSlop={10}>
+          <Text style={styles.signInText}>or Sign In here</Text>
+        </Pressable>
+        <View style={styles.spacer} />
       </View>
-      <Text style={styles.title}>App Name</Text>
-      <Text style={styles.subtitle}>A one liner for your app</Text>
-      <View style={styles.flexGrow} />
-      <TouchableOpacity style={styles.button} onPress={() => router.push(nextPath)}>
-        <Text style={styles.buttonText}>Get Started</Text>
-      </TouchableOpacity>
-      <Pressable onPress={() => router.push(loginPath)}>
-        <Text style={styles.signInText}>or Sign In here</Text>
-      </Pressable>
-      <View style={styles.spacer} />
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: '#fff' },
-  spacer: { height: 40 },
-  kywBox: { backgroundColor: '#7CFFB2', borderRadius: 32, paddingVertical: 24, paddingHorizontal: 36, marginBottom: 32, borderWidth: 1, borderColor: '#222' },
-  kywText: { fontSize: 32, fontWeight: 'bold', color: '#222', textAlign: 'center' },
-  title: { fontSize: 40, fontWeight: 'bold', marginBottom: 12, textAlign: 'center', color: '#111' },
-  subtitle: { fontSize: 24, color: '#111', marginBottom: 32, textAlign: 'center' },
+  safeArea: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, alignItems: 'center', paddingHorizontal: 28, backgroundColor: '#fff' },
+  spacer: { height: 28 },
+  logoLarge: { width: 96, height: 96, marginBottom: 24, resizeMode: 'contain' },
+  title: { fontSize: 34, fontWeight: '800', marginBottom: 8, textAlign: 'center', color: '#111' },
+  subtitle: { fontSize: 16, lineHeight: 22, color: '#111', textAlign: 'center' },
   flexGrow: { flex: 1 },
-  button: { backgroundColor: '#000', paddingVertical: 16, paddingHorizontal: 48, borderRadius: 20, marginBottom: 12, width: '100%' },
-  buttonText: { color: '#fff', fontSize: 28, fontWeight: 'bold', textAlign: 'center' },
-  signInText: { color: '#111', fontSize: 20, textAlign: 'center', textDecorationLine: 'underline', marginBottom: 24 },
+  button: { backgroundColor: '#000', paddingVertical: 14, borderRadius: 14, marginTop: 24, marginBottom: 12, width: '100%', maxWidth: 360 },
+  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700', textAlign: 'center' },
+  signInText: { color: '#111', fontSize: 14, textAlign: 'center', textDecorationLine: 'underline' },
 });

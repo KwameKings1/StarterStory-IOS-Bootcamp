@@ -1,35 +1,41 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function Onboarding2() {
   const router = useRouter();
   return (
-    <View style={styles.container}>
-      <View style={styles.spacer} />
-      <View style={styles.kywBox}>
-        <Text style={styles.kywText}>AN</Text>
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        <View style={styles.topSpacer} />
+        <Image source={require('../assets/images/icon.png')} style={styles.logoSmall} />
+        <View style={styles.flexGrow} />
+        <Text style={styles.headline}>
+          Don’t want to be{'\n'}
+          like other people{'\n'}
+          and waste time{'\n'}
+          searching for{'\n'}
+          the best{'\n'}
+          solution?
+        </Text>
+        <View style={styles.flexGrow} />
+        <TouchableOpacity style={styles.button} onPress={() => router.push('/onboarding3')} activeOpacity={0.85}>
+          <Text style={styles.buttonText}>Continue</Text>
+        </TouchableOpacity>
+        <View style={styles.bottomSpacer} />
       </View>
-            <View style={styles.flexGrow} />
-      <Text style={styles.title}>Current{"\n"}Solutions</Text>
-      <Text style={styles.subtitle}>Simple clear statement{"\n"}that does not confuse</Text>
-      <View style={styles.flexGrow} />
-      <TouchableOpacity style={styles.button} onPress={() => router.push('/onboarding3')}>
-        <Text style={styles.buttonText}>Next</Text>
-      </TouchableOpacity>
-      <View style={styles.spacer} />
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: '#fff' },
-  spacer: { height: 40 },
-  kywBox: { backgroundColor: '#7CFFB2', borderRadius: 32, paddingVertical: 24, paddingHorizontal: 36, marginBottom: 32, borderWidth: 1, borderColor: '#222' },
-  kywText: { fontSize: 32, fontWeight: 'bold', color: '#222', textAlign: 'center' },
-  title: { fontSize: 48, fontWeight: 'bold', marginBottom: 12, textAlign: 'center', color: '#111' },
-  subtitle: { fontSize: 28, color: '#111', marginBottom: 32, textAlign: 'center' },
+  safeArea: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, alignItems: 'center', paddingHorizontal: 28, backgroundColor: '#fff' },
+  topSpacer: { height: 12 },
+  bottomSpacer: { height: 28 },
+  logoSmall: { width: 64, height: 64, resizeMode: 'contain' },
+  headline: { fontSize: 26, lineHeight: 34, fontWeight: '800', textAlign: 'center', color: '#111' },
   flexGrow: { flex: 1 },
-  button: { backgroundColor: '#000', paddingVertical: 20, paddingHorizontal: 48, borderRadius: 32, marginBottom: 12, width: '100%' },
-  buttonText: { color: '#fff', fontSize: 32, fontWeight: 'bold', textAlign: 'center' },
+  button: { backgroundColor: '#000', paddingVertical: 14, borderRadius: 14, width: '100%', maxWidth: 360 },
+  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700', textAlign: 'center' },
 });
