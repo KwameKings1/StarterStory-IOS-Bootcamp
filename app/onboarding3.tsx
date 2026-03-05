@@ -3,7 +3,7 @@ import React from 'react';
 import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 //Change this to whichever onboarding you choose (/onboardingPathos,/onboardingEthos,/onboardingLogos)
-const nextPath = `/onboardingEthos`
+const nextPath = `/onboardingPathos`
 
 export default function Onboarding3() {
   const router = useRouter();

@@ -1,51 +1,54 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 export default function Personalization() {
   const router = useRouter();
   const [q1, setQ1] = useState('');
-  const [q2, setQ2] = useState('');
   const [q3, setQ3] = useState<string[]>([]);
-  const choices = ['choice 1', 'choice 2', 'choice 3', 'choice 4'];
+  const choices = ['Apartment', 'Condo', 'Townhouse', 'Single-family home', 'Mobile home'];
 
   const toggleChoice = (choice: string) => {
     setQ3(prev => prev.includes(choice) ? prev.filter(c => c !== choice) : [...prev, choice]);
   };
 
   const handleContinue = () => {
-    router.push({ pathname: '/personalizingscreen', params: { q1, q2, q3 } });
+    router.push({ pathname: '/personalization2', params: { q1, q2: '', q3 } });
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView
+      style={styles.keyboardAvoid}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+    >
+    <ScrollView
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.spacer} />
       <View style={styles.spacer} />
-      <View style={styles.kywBox}>
-        <Text style={styles.kywText}>AN</Text>
+      <View style={styles.logoWrap}>
+        <Image
+          source={require('../assets/images/icon.png')}
+          style={styles.logo}
+        />
       </View>
-      <Text style={styles.title}>Lets personalize</Text>
+      <Text style={styles.title}>Let's personalize</Text>
       <Text style={styles.subtitle}>your account</Text>
 
-      <Text style={styles.question}>Question 1<Text style={styles.required}>*</Text></Text>
+      <Text style={styles.question}>What city and state do you live in?<Text style={styles.required}>*</Text></Text>
       <TextInput
         style={styles.input}
-        placeholder="Answer to question 1"
+        placeholder="Enter your city and state"
         placeholderTextColor="#bbb"
         value={q1}
         onChangeText={setQ1}
       />
 
-      <Text style={styles.question}>Question 2<Text style={styles.required}>*</Text></Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Answer to question 2"
-        placeholderTextColor="#bbb"
-        value={q2}
-        onChangeText={setQ2}
-      />
-
-      <Text style={styles.question}>Question 3<Text style={styles.required}>*</Text></Text>
+      <View style={styles.questionBlock}>
+        <Text style={styles.question}>What type of place do you live in?<Text style={styles.required}>*</Text></Text>
       {choices.map(choice => (
         <TouchableOpacity
           key={choice}
@@ -59,25 +62,29 @@ export default function Personalization() {
           <Text style={[styles.choiceText, q3.includes(choice) && styles.choiceTextSelected]}>{choice}</Text>
         </TouchableOpacity>
       ))}
+      </View>
 
       <TouchableOpacity style={styles.button} onPress={handleContinue} activeOpacity={0.8}>
         <Text style={styles.buttonText}>Continue</Text>
       </TouchableOpacity>
       <View style={styles.spacer} />
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, justifyContent: 'flex-start', alignItems: 'center', padding: 24, backgroundColor: '#fff' },
+  keyboardAvoid: { flex: 1, backgroundColor: '#fff' },
+  container: { flexGrow: 1, justifyContent: 'flex-start', alignItems: 'center', padding: 24, paddingBottom: 40, backgroundColor: '#fff' },
   spacer: { height: 24 },
-  kywBox: { backgroundColor: '#7CFFB2', borderRadius: 20, paddingVertical: 14, paddingHorizontal: 24, marginBottom: 24, borderWidth: 1, borderColor: '#222' },
-  kywText: { fontSize: 20, fontWeight: 'bold', color: '#222', textAlign: 'center' },
+  logoWrap: { marginBottom: 24 },
+  logo: { width: 64, height: 64, resizeMode: 'contain' },
   title: { fontSize: 32, fontWeight: 'bold', marginBottom: 0, textAlign: 'center', color: '#111', marginTop: 0 },
   subtitle: { fontSize: 20, color: '#111', marginBottom: 24, textAlign: 'center', fontWeight: '400' },
   question: { fontSize: 18, fontWeight: 'bold', marginBottom: 8, color: '#111', alignSelf: 'flex-start' },
   required: { color: 'red', fontSize: 18 },
   input: { backgroundColor: '#f3f3f3', borderRadius: 10, padding: 12, marginBottom: 18, fontSize: 16, color: '#222', width: '100%' },
+  questionBlock: { marginTop: 20, width: '100%' },
   choice: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#f3f3f3', borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12, marginBottom: 12, width: '100%' },
   choiceSelected: { backgroundColor: '#7CFFB2' },
   checkbox: { width: 22, height: 22, borderRadius: 5, borderWidth: 2, borderColor: '#ccc', backgroundColor: '#fff', marginRight: 12, alignItems: 'center', justifyContent: 'center' },

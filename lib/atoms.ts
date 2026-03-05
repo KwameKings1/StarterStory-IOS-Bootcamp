@@ -1,4 +1,6 @@
-import { atomWithStorage } from 'jotai/utils';
+import { atomWithStorage, createJSONStorage } from 'jotai/utils';
+import { atom } from 'jotai';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export interface Session {
   id: string;
@@ -10,12 +12,48 @@ export interface Session {
   furtherImpact?: string;
 }
 
-export const sessionsAtom = atomWithStorage<Session[]>('sessions', []);
+const sessionsByUserStorage = createJSONStorage<Record<string, Session[]>>(() => AsyncStorage);
+
+export const sessionsByUserAtom = atomWithStorage<Record<string, Session[]>>(
+  'sessions_by_user',
+  {},
+  sessionsByUserStorage,
+  { getOnInit: true }
+);
+
+/** Set by (tabs) layout when signed-in; used to scope sessions per user. */
+export const currentUserIdAtom = atom<string | null>(null);
+
+/** Sessions for the currently signed-in user. Read/write is scoped to currentUserId. */
+type SessionsUpdate = Session[] | ((prev: Session[] | Promise<Session[]>) => Session[] | Promise<Session[]>);
+
+export const sessionsAtom = atom(
+  (get) => {
+    const userId = get(currentUserIdAtom);
+    const byUser = get(sessionsByUserAtom);
+    if (!userId) return [];
+    return byUser[userId] ?? [];
+  },
+  async (get, set, update: SessionsUpdate) => {
+    const userId = get(currentUserIdAtom);
+    if (!userId) return;
+    const byUser = await Promise.resolve(get(sessionsByUserAtom));
+    const current = byUser[userId] ?? [];
+    const next =
+      typeof update === 'function'
+        ? await Promise.resolve(update(current))
+        : update;
+    set(sessionsByUserAtom, { ...byUser, [userId]: next });
+  }
+);
 
 export interface PersonalizationAnswers {
   q1: string;
   q2: string;
   q3: string[];
+  q4: string[];
+  q5: string[];
+  q6: string[];
 }
 
 export const personalizationAtom = atomWithStorage<PersonalizationAnswers | null>('personalization', null);

@@ -1,8 +1,18 @@
 import React from 'react';
-import { View, Text, Image, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, Image, ScrollView, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAtom } from 'jotai';
 import { sessionsAtom, Session } from '@/lib/atoms';
+
+const cardShadow = Platform.select({
+  ios: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+  },
+  android: { elevation: 4 },
+});
 
 export default function Detail() {
   const router = useRouter();
@@ -19,42 +29,122 @@ export default function Detail() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>{session.title || 'Detail'}</Text>
-      {session.summary && <Text style={styles.summary}>{session.summary}</Text>}
-      {session.image && <Image source={{ uri: session.image }} style={styles.image} />}
-      {session.facts && (
-        <View style={styles.factsContainer}>
-          {session.facts.map((fact, idx) => (
-            <View key={idx} style={styles.factBox}>
-              <Text style={styles.factText}>{fact}</Text>
-            </View>
-          ))}
+    <ScrollView
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.topBlock}>
+        <View style={styles.header}>
+          <Image
+            source={require('../../assets/images/icon.png')}
+            style={styles.appIcon}
+            resizeMode="contain"
+          />
+          <Text style={styles.title}>{session.title || 'Solution Name'}</Text>
         </View>
-      )}
-      {session.furtherImpact && (
-        <View style={styles.impactBox}>
-          <Text style={styles.impactText}>{session.furtherImpact}</Text>
+
+        <View style={[styles.card, cardShadow]}>
+          <Text style={styles.cardTitle}>Step by Step Instructions</Text>
+          {session.facts && session.facts.length > 0 ? (
+            session.facts.map((step: string, idx: number) => (
+              <View key={idx} style={styles.stepRow}>
+                <Text style={styles.stepNumber}>{idx + 1}</Text>
+                <Text style={styles.stepText}>{step}</Text>
+              </View>
+            ))
+          ) : (
+            <Text style={styles.placeholderText}>Instructions will appear here.</Text>
+          )}
         </View>
-      )}
-      <TouchableOpacity style={styles.button} onPress={() => router.replace('(tabs)')}>
-        <Text style={styles.buttonText}>Try again?</Text>
+
+        <View style={[styles.card, cardShadow]}>
+          <Text style={styles.cardTitle}>Recommendations for the Future</Text>
+          <Text style={styles.cardBody}>
+            {session.furtherImpact && session.furtherImpact.trim()
+              ? session.furtherImpact
+              : 'The output will present the best home repair solution to the problem described by the user.'}
+          </Text>
+        </View>
+      </View>
+
+      <TouchableOpacity style={styles.button} onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
+        <Text style={styles.buttonText}>Got another problem?</Text>
       </TouchableOpacity>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24 },
+  container: { padding: 24, paddingBottom: 40 },
+  scrollContent: {
+    flexGrow: 1,
+    paddingTop: 100,
+    paddingHorizontal: 24,
+    paddingBottom: 40,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  topBlock: { width: '100%', alignItems: 'center' },
   error: { textAlign: 'center', marginTop: 32, color: 'red' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 12 },
-  summary: { fontSize: 16, marginBottom: 12 },
-  image: { width: '100%', height: 200, borderRadius: 8, marginBottom: 12 },
-  factsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
-  factBox: { backgroundColor: '#e0e0e0', padding: 8, borderRadius: 8, margin: 4 },
-  factText: { fontSize: 14 },
-  impactBox: { backgroundColor: '#f0f0f0', padding: 12, borderRadius: 8, marginBottom: 24 },
-  impactText: { fontSize: 14 },
-  button: { backgroundColor: '#000', padding: 16, borderRadius: 8, alignItems: 'center' },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  header: { alignItems: 'center', marginBottom: 24 },
+  appIcon: {
+    width: 72,
+    height: 72,
+    borderRadius: 16,
+    marginBottom: 16,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#111',
+    textAlign: 'center',
+  },
+  card: {
+    width: '100%',
+    backgroundColor: '#f5f5f5',
+    borderRadius: 12,
+    padding: 20,
+    marginBottom: 20,
+  },
+  cardTitle: {
+    fontSize: 17,
+    fontWeight: '600',
+    color: '#111',
+    marginBottom: 12,
+  },
+  stepRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  stepNumber: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#111',
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: '700',
+    textAlign: 'center',
+    lineHeight: 24,
+    marginRight: 12,
+  },
+  stepText: { flex: 1, fontSize: 15, color: '#111', lineHeight: 22 },
+  placeholderText: { fontSize: 15, color: '#666', lineHeight: 22 },
+  cardBody: {
+    fontSize: 15,
+    color: '#111',
+    lineHeight: 24,
+    fontWeight: '400',
+  },
+  button: {
+    width: '100%',
+    backgroundColor: '#000',
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 999,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });

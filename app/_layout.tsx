@@ -1,4 +1,6 @@
+import { currentUserIdAtom } from '@/lib/atoms';
 import { supabase } from '@/lib/supabase';
+import { useSetAtom } from 'jotai';
 import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
@@ -11,22 +13,23 @@ export default function RootLayout() {
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
   const [isSignedIn, setIsSignedIn] = useState<boolean | null>(null);
+  const setCurrentUserId = useSetAtom(currentUserIdAtom);
 
   useEffect(() => {
     const checkSession = async () => {
       const { data } = await supabase.auth.getSession();
-      setIsSignedIn(!!data.session && !!data.session.user);
+      const hasSession = !!data.session && !!data.session.user;
+      setCurrentUserId(data.session?.user?.id ?? null);
+      setIsSignedIn(hasSession);
     };
     checkSession();
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       const isAuthenticated = !!session && !!session.user;
+      setCurrentUserId(session?.user?.id ?? null);
       console.log('Auth state change:', event, 'isAuthenticated:', isAuthenticated);
-      
-      // Update state first
+
       setIsSignedIn(isAuthenticated);
-      
-      // Only handle automatic navigation for sign-in
-      // Sign-out navigation is handled manually in components
+
       if (event === 'SIGNED_IN' && isAuthenticated) {
         router.replace('/(tabs)');
       }
@@ -34,7 +37,7 @@ export default function RootLayout() {
     return () => {
       listener?.subscription.unsubscribe();
     };
-  }, []);
+  }, [setCurrentUserId]);
 
   if (!loaded || isSignedIn === null) {
     return null;
@@ -60,6 +63,8 @@ export default function RootLayout() {
             <Stack.Screen name="onboardingEthos" />
             <Stack.Screen name="onboardingLogos" />
             <Stack.Screen name="personalization" />
+            <Stack.Screen name="personalization2" />
+            <Stack.Screen name="personalization3" />
             <Stack.Screen name="personalizingscreen" />
             <Stack.Screen name="signup" />
             <Stack.Screen name="login" />

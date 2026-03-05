@@ -1,80 +1,198 @@
-import React, { useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
-import { useAtom } from 'jotai';
-import { sessionsAtom, Session } from '@/lib/atoms';
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  TextInput,
+  StyleSheet,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { sessionsAtom, sessionsByUserAtom, currentUserIdAtom, Session } from '@/lib/atoms';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+
+const SESSIONS_STORAGE_KEY = 'sessions_by_user';
 
 export default function HomeScreen() {
   const router = useRouter();
   const [sessions] = useAtom(sessionsAtom);
+  const userId = useAtomValue(currentUserIdAtom);
+  const setSessionsByUser = useSetAtom(sessionsByUserAtom);
   const [input, setInput] = useState('');
 
+  // Prime sessions from AsyncStorage on mount so previous entries show immediately after login
+  useEffect(() => {
+    if (!userId) return;
+    AsyncStorage.getItem(SESSIONS_STORAGE_KEY)
+      .then((raw) => {
+        if (!raw) return;
+        try {
+          const byUser = JSON.parse(raw) as Record<string, Session[]>;
+          if (byUser && typeof byUser === 'object') {
+            setSessionsByUser(async (prev) => {
+              const p = await Promise.resolve(prev);
+              return { ...(p && typeof p === 'object' ? p : {}), ...byUser };
+            });
+          }
+        } catch {
+          // ignore parse errors
+        }
+      })
+      .catch(() => {});
+  }, [userId, setSessionsByUser]);
+
+  const handleSubmit = () => {
+    if (!input.trim()) return;
+    router.push(`/loading?prompt=${encodeURIComponent(input.trim())}`);
+    setInput('');
+  };
+
   return (
-    <View style={styles.container}>
-      <FlatList
-        data={sessions}
-        keyExtractor={(item: Session) => item.id}
-        renderItem={({ item }) => (
+    <KeyboardAvoidingView
+      style={styles.keyboardAvoid}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+    >
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.container}>
+        {/* Header: logo + settings */}
+        <View style={styles.header}>
+          <Image
+            source={require('../../assets/images/icon.png')}
+            style={styles.logo}
+            resizeMode="contain"
+          />
           <TouchableOpacity
-            style={styles.sessionItem}
-            onPress={() => router.push(`/detail?id=${item.id}`)}
+            onPress={() => router.push('/(tabs)/settings')}
+            hitSlop={12}
+            style={styles.settingsButton}
           >
-            <Text style={styles.sessionDate}>{item.date}</Text>
-            <Text style={styles.sessionTitle}>{item.title}</Text>
+            <Ionicons name="settings-outline" size={26} color="#111" />
           </TouchableOpacity>
-        )}
-        ListEmptyComponent={<Text style={styles.emptyText}>No previous sessions</Text>}
-        contentContainerStyle={styles.listContainer}
-      />
-      <View style={styles.inputContainer}>
-        <TextInput
-          style={styles.textInput}
-          placeholder="ask something here to get started!"
-          value={input}
-          onChangeText={setInput}
+        </View>
+
+        {/* Previous Entries section */}
+        <Text style={styles.sectionTitle}>Previous Entries</Text>
+        <FlatList
+          data={sessions}
+          keyExtractor={(item: Session) => item.id}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={styles.entryItem}
+              onPress={() => router.push(`/detail?id=${item.id}`)}
+              activeOpacity={0.7}
+            >
+              <View style={styles.entryTextWrap}>
+                <Text style={styles.entryDate}>{item.date}</Text>
+                <Text style={styles.entryTitle}>{item.title}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color="#999" />
+            </TouchableOpacity>
+          )}
+          ListEmptyComponent={
+            <Text style={styles.emptyText}>No previous entries</Text>
+          }
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
         />
-        <TouchableOpacity
-          style={styles.sendButton}
-          onPress={() => {
-            router.push(`/loading?prompt=${encodeURIComponent(input)}`);
-            setInput('');
-          }}
-        >
-          <Text style={styles.sendText}>→</Text>
-        </TouchableOpacity>
+
+        {/* Bottom input bar */}
+        <View style={styles.inputBar}>
+          <TextInput
+            style={styles.textInput}
+            placeholder="What's the problem in your home?"
+            placeholderTextColor="rgba(255,255,255,0.7)"
+            value={input}
+            onChangeText={setInput}
+            multiline
+            maxLength={500}
+          />
+          <TouchableOpacity style={styles.mediaButton} hitSlop={8}>
+            <Ionicons name="images-outline" size={22} color="#fff" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.sendButton}
+            onPress={handleSubmit}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="chevron-forward" size={24} color="#fff" />
+          </TouchableOpacity>
+        </View>
       </View>
-    </View>
+    </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  listContainer: { padding: 24 },
-  sessionItem: { marginBottom: 16, padding: 12, borderRadius: 8, backgroundColor: '#f0f0f0' },
-  sessionDate: { fontSize: 12, color: '#666' },
-  sessionTitle: { fontSize: 16, fontWeight: 'bold' },
-  emptyText: { textAlign: 'center', marginTop: 32, color: '#666' },
-  inputContainer: {
+  keyboardAvoid: { flex: 1, backgroundColor: '#fff' },
+  safeArea: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: '#fff' },
+  header: {
     flexDirection: 'row',
-    padding: 16,
-    backgroundColor: '#000',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 24,
+    paddingTop: 8,
+    paddingBottom: 16,
+  },
+  logo: { width: 44, height: 44, borderRadius: 12 },
+  settingsButton: { padding: 4 },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#666',
+    marginBottom: 12,
+    paddingHorizontal: 24,
+  },
+  listContent: { paddingHorizontal: 24, paddingBottom: 24 },
+  entryItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#f0f0f0',
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    marginBottom: 10,
+  },
+  entryTextWrap: { flex: 1 },
+  entryDate: { fontSize: 13, color: '#666', marginBottom: 2 },
+  entryTitle: { fontSize: 16, fontWeight: '600', color: '#111' },
+  emptyText: { textAlign: 'center', marginTop: 24, color: '#999', fontSize: 15 },
+  inputBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#000',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    paddingBottom: 24,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    gap: 10,
   },
   textInput: {
     flex: 1,
-    backgroundColor: '#fff',
-    borderRadius: 24,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    marginRight: 8,
-  },
-  sendButton: {
-    backgroundColor: '#000',
-    padding: 12,
-    borderRadius: 24,
-  },
-  sendText: {
     color: '#fff',
-    fontSize: 18,
+    fontSize: 16,
+    paddingVertical: 8,
+    paddingHorizontal: 0,
+    maxHeight: 80,
+  },
+  mediaButton: { padding: 6 },
+  sendButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.6)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
