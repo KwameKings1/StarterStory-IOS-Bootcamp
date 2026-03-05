@@ -131,9 +131,9 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  keyboardAvoid: { flex: 1, backgroundColor: '#fff' },
-  safeArea: { flex: 1, backgroundColor: '#fff' },
-  container: { flex: 1, backgroundColor: '#fff' },
+  keyboardAvoid: { flex: 1, backgroundColor: '#f7e7ce' },
+  safeArea: { flex: 1, backgroundColor: '#f7e7ce' },
+  container: { flex: 1, backgroundColor: '#f7e7ce' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,11 +1,15 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function Onboarding1() {
   const router = useRouter();
   return (
     <SafeAreaView style={styles.safeArea}>
+      <TouchableOpacity style={styles.backButton} onPress={() => router.back()} activeOpacity={0.7} hitSlop={12}>
+        <Ionicons name="arrow-back" size={24} color="#111" />
+      </TouchableOpacity>
       <View style={styles.container}>
         <View style={styles.topSpacer} />
         <Image source={require('../assets/images/icon.png')} style={styles.logoSmall} />
@@ -30,8 +34,9 @@ export default function Onboarding1() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#fff' },
-  container: { flex: 1, alignItems: 'center', paddingHorizontal: 28, backgroundColor: '#fff' },
+  safeArea: { flex: 1, backgroundColor: '#f7e7ce' },
+  backButton: { position: 'absolute', top: 56, left: 28, zIndex: 10 },
+  container: { flex: 1, alignItems: 'center', paddingHorizontal: 28, backgroundColor: '#f7e7ce' },
   topSpacer: { height: 12 },
   bottomSpacer: { height: 28 },
   logoSmall: { width: 64, height: 64, resizeMode: 'contain' },

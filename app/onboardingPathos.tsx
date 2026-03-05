@@ -8,11 +8,15 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function OnboardingPathos() {
   const router = useRouter();
   return (
     <SafeAreaView style={styles.safeArea}>
+      <TouchableOpacity style={styles.backButton} onPress={() => router.back()} activeOpacity={0.7} hitSlop={12}>
+        <Ionicons name="arrow-back" size={24} color="#111" />
+      </TouchableOpacity>
       <View style={styles.topRow}>
         <Image
           source={require('../assets/images/icon.png')}
@@ -32,7 +36,7 @@ export default function OnboardingPathos() {
       <View style={styles.buttonWrap}>
         <TouchableOpacity
           style={styles.button}
-          onPress={() => router.push('/personalization')}
+          onPress={() => router.push('/onboarding1')}
           activeOpacity={0.85}
         >
           <Text style={styles.buttonText}>Continue</Text>
@@ -43,7 +47,8 @@ export default function OnboardingPathos() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#fff' },
+  safeArea: { flex: 1, backgroundColor: '#f7e7ce' },
+  backButton: { position: 'absolute', top: 56, left: 28, zIndex: 10 },
   topRow: {
     alignItems: 'center',
     paddingTop: 12,
@@ -80,7 +85,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
     paddingTop: 16,
     paddingBottom: 24,
-    backgroundColor: '#fff',
+    backgroundColor: '#f7e7ce',
   },
   button: {
     backgroundColor: '#000',

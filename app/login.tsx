@@ -45,7 +45,10 @@ export default function Login() {
             resizeMode="contain"
           />
           <Text style={styles.title}>Welcome back</Text>
-          <Text style={styles.subtitle}>ready to check out more home repair solutions?</Text>
+          <Text style={styles.subtitle}>
+            ready to check out more DIY{'\n'}
+            home repair solutions?
+          </Text>
 
           <Text style={styles.label}>Email<Text style={styles.required}>*</Text></Text>
           <TextInput
@@ -95,13 +98,13 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  keyboardAvoid: { flex: 1, backgroundColor: '#fff' },
+  keyboardAvoid: { flex: 1, backgroundColor: '#f7e7ce' },
   scrollContent: { flexGrow: 1, paddingTop: 88, paddingBottom: 24 },
   container: {
     alignItems: 'center',
     paddingHorizontal: 24,
     paddingBottom: 40,
-    backgroundColor: '#fff',
+    backgroundColor: '#f7e7ce',
   },
   logo: { width: 72, height: 72, marginBottom: 20, borderRadius: 18 },
   title: { fontSize: 32, fontWeight: '700', textAlign: 'center', marginBottom: 8, color: '#111' },

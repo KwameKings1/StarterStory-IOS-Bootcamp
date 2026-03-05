@@ -98,10 +98,10 @@ export default function LoadingScreen() {
   );
 }
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#fff' },
+  safeArea: { flex: 1, backgroundColor: '#f7e7ce' },
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#f7e7ce',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 32,

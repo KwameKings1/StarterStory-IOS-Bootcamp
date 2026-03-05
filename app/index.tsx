@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { Image, Pressable, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-const nextPath = `/onboarding1`;
+const nextPath = `/onboardingPathos`;
 const loginPath = `/login`;
 
 export default function Start() {
@@ -12,8 +12,8 @@ export default function Start() {
       <View style={styles.container}>
         <View style={styles.flexGrow} />
         <Image source={require('../assets/images/icon.png')} style={styles.logoLarge} />
-        <Text style={styles.title}>Boafo</Text>
-        <Text style={styles.subtitle}>Your companion{'\n'}for home repairs</Text>
+        <Text style={styles.title}>Home Boafo</Text>
+        <Text style={styles.subtitle}>Your DIY companion{'\n'}for home repairs</Text>
         <View style={styles.flexGrow} />
         <TouchableOpacity style={styles.button} onPress={() => router.push(nextPath)} activeOpacity={0.85}>
           <Text style={styles.buttonText}>Get Started</Text>
@@ -28,8 +28,8 @@ export default function Start() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#fff' },
-  container: { flex: 1, alignItems: 'center', paddingHorizontal: 28, backgroundColor: '#fff' },
+  safeArea: { flex: 1, backgroundColor: '#f7e7ce' },
+  container: { flex: 1, alignItems: 'center', paddingHorizontal: 28, backgroundColor: '#f7e7ce' },
   spacer: { height: 28 },
   logoLarge: { width: 96, height: 96, marginBottom: 24, resizeMode: 'contain' },
   title: { fontSize: 34, fontWeight: '800', marginBottom: 8, textAlign: 'center', color: '#111' },

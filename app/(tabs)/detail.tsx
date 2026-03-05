@@ -22,13 +22,14 @@ export default function Detail() {
 
   if (!session) {
     return (
-      <View style={styles.container}>
+      <View style={[styles.page, styles.container]}>
         <Text style={styles.error}>Session not found</Text>
       </View>
     );
   }
 
   return (
+    <View style={styles.page}>
     <ScrollView
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
@@ -71,10 +72,12 @@ export default function Detail() {
         <Text style={styles.buttonText}>Got another problem?</Text>
       </TouchableOpacity>
     </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: '#f7e7ce' },
   container: { padding: 24, paddingBottom: 40 },
   scrollContent: {
     flexGrow: 1,

@@ -50,7 +50,7 @@ export default function SignUp() {
             resizeMode="contain"
           />
           <Text style={styles.title}>Sign up</Text>
-          <Text style={styles.subtitle}>Your companion for{'\n'}home repairs</Text>
+          <Text style={styles.subtitle}>Your DIY companion for{'\n'}home repairs</Text>
 
           <Text style={styles.label}>Email<Text style={styles.required}>*</Text></Text>
           <TextInput
@@ -108,13 +108,13 @@ export default function SignUp() {
 }
 
 const styles = StyleSheet.create({
-  keyboardAvoid: { flex: 1, backgroundColor: '#fff' },
+  keyboardAvoid: { flex: 1, backgroundColor: '#f7e7ce' },
   scrollContent: { flexGrow: 1, paddingTop: 88, paddingBottom: 24 },
   container: {
     alignItems: 'center',
     paddingHorizontal: 24,
     paddingBottom: 40,
-    backgroundColor: '#fff',
+    backgroundColor: '#f7e7ce',
   },
   logo: { width: 72, height: 72, marginBottom: 20, borderRadius: 18 },
   title: { fontSize: 32, fontWeight: '700', textAlign: 'center', marginBottom: 8, color: '#111' },

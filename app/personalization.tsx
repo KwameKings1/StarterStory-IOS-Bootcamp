@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function Personalization() {
   const router = useRouter();
@@ -22,6 +23,9 @@ export default function Personalization() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
     >
+    <TouchableOpacity style={styles.backButton} onPress={() => router.back()} activeOpacity={0.7} hitSlop={12}>
+        <Ionicons name="arrow-back" size={24} color="#111" />
+      </TouchableOpacity>
     <ScrollView
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
@@ -74,8 +78,9 @@ export default function Personalization() {
 }
 
 const styles = StyleSheet.create({
-  keyboardAvoid: { flex: 1, backgroundColor: '#fff' },
-  container: { flexGrow: 1, justifyContent: 'flex-start', alignItems: 'center', padding: 24, paddingBottom: 40, backgroundColor: '#fff' },
+  keyboardAvoid: { flex: 1, backgroundColor: '#f7e7ce' },
+  backButton: { position: 'absolute', top: 56, left: 28, zIndex: 10 },
+  container: { flexGrow: 1, justifyContent: 'flex-start', alignItems: 'center', padding: 24, paddingBottom: 40, backgroundColor: '#f7e7ce' },
   spacer: { height: 24 },
   logoWrap: { marginBottom: 24 },
   logo: { width: 64, height: 64, resizeMode: 'contain' },

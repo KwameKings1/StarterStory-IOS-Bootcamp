@@ -74,13 +74,13 @@ export default function PersonalizingScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#fff' },
+  safeArea: { flex: 1, backgroundColor: '#f7e7ce' },
   container: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 24,
-    backgroundColor: '#fff',
+    backgroundColor: '#f7e7ce',
   },
   title: { fontSize: 36, fontWeight: '700', marginBottom: 4, textAlign: 'center', color: '#111' },
   subtitle: { fontSize: 22, color: '#111', marginBottom: 32, textAlign: 'center', fontWeight: '400' },
