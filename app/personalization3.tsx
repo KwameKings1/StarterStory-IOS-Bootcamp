@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   container: { flexGrow: 1, justifyContent: 'flex-start', alignItems: 'center', padding: 24, paddingBottom: 40, backgroundColor: '#f7e7ce' },
   spacer: { height: 24 },
   logoWrap: { marginBottom: 24 },
-  logo: { width: 64, height: 64, resizeMode: 'contain' },
+  logo: { width: 72, height: 72, marginBottom: 20, borderRadius: 18, resizeMode: 'contain', backgroundColor: 'transparent', overflow: 'hidden' },
   title: { fontSize: 32, fontWeight: 'bold', marginBottom: 0, textAlign: 'center', color: '#111', marginTop: 0 },
   subtitle: { fontSize: 20, color: '#111', marginBottom: 24, textAlign: 'center', fontWeight: '400' },
   question: { fontSize: 18, fontWeight: 'bold', marginBottom: 8, color: '#111', alignSelf: 'flex-start' },

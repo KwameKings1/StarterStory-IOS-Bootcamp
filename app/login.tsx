@@ -5,6 +5,7 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   ScrollView,
   StyleSheet,
@@ -13,6 +14,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+
+const PRIVACY_POLICY_URL = 'https://spangled-soybean-796.notion.site/Home-Boafo-Privacy-Policy-31a65221a29180d2965decbfaa3695e0';
+const TERMS_OF_SERVICE_URL = 'https://spangled-soybean-796.notion.site/Home-Boafo-Terms-of-Service-31a65221a29180f8891deff30366ae22';
+const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
 export default function Login() {
   const router = useRouter();
@@ -81,9 +86,15 @@ export default function Login() {
           </TouchableOpacity>
 
           <View style={styles.policyRow}>
-            <TouchableOpacity><Text style={styles.policyLink}>Privacy Policy</Text></TouchableOpacity>
-            <TouchableOpacity><Text style={styles.policyLink}>Terms of Service</Text></TouchableOpacity>
-            <TouchableOpacity><Text style={styles.policyLink}>EULA</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}>
+              <Text style={styles.policyLink}>Privacy Policy</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => Linking.openURL(TERMS_OF_SERVICE_URL)}>
+              <Text style={styles.policyLink}>Terms of Service</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => Linking.openURL(EULA_URL)}>
+              <Text style={styles.policyLink}>EULA</Text>
+            </TouchableOpacity>
           </View>
 
           <View style={styles.footer}>

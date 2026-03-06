@@ -21,6 +21,7 @@ export default function OnboardingPathos() {
         <Image
           source={require('../assets/images/icon.png')}
           style={styles.logo}
+          resizeMode="contain"
         />
       </View>
       <View style={styles.middle}>
@@ -54,7 +55,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingHorizontal: 28,
   },
-  logo: { width: 64, height: 64, resizeMode: 'contain' },
+  logo: { width: 72, height: 72, marginBottom: 20, borderRadius: 18, resizeMode: 'contain', backgroundColor: 'transparent', overflow: 'hidden' },
   middle: {
     flex: 1,
     justifyContent: 'flex-end',

@@ -14,7 +14,7 @@ export default function Onboarding3() {
       </TouchableOpacity>
       <View style={styles.container}>
         <View style={styles.topSpacer} />
-        <Image source={require('../assets/images/icon.png')} style={styles.logoSmall} />
+        <Image source={require('../assets/images/icon.png')} style={styles.logo} resizeMode="contain" />
         <View style={styles.flexGrow} />
         <Text style={styles.headline}>
           Just take a{'\n'}
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', paddingHorizontal: 28, backgroundColor: '#f7e7ce' },
   topSpacer: { height: 12 },
   bottomSpacer: { height: 28 },
-  logoSmall: { width: 64, height: 64, resizeMode: 'contain' },
+  logo: { width: 72, height: 72, marginBottom: 20, borderRadius: 18, resizeMode: 'contain', backgroundColor: 'transparent', overflow: 'hidden' },
   headline: { fontSize: 26, lineHeight: 34, fontWeight: '800', textAlign: 'center', color: '#111' },
   flexGrow: { flex: 1 },
   button: { backgroundColor: '#000', paddingVertical: 14, borderRadius: 14, width: '100%', maxWidth: 360 },

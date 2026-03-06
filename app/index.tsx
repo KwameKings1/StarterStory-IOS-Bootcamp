@@ -11,7 +11,7 @@ export default function Start() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         <View style={styles.flexGrow} />
-        <Image source={require('../assets/images/icon.png')} style={styles.logoLarge} />
+        <Image source={require('../assets/images/icon.png')} style={styles.logo} resizeMode="contain" />
         <Text style={styles.title}>Home Boafo</Text>
         <Text style={styles.subtitle}>Your DIY companion{'\n'}for home repairs</Text>
         <View style={styles.flexGrow} />
@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#f7e7ce' },
   container: { flex: 1, alignItems: 'center', paddingHorizontal: 28, backgroundColor: '#f7e7ce' },
   spacer: { height: 28 },
-  logoLarge: { width: 96, height: 96, marginBottom: 24, resizeMode: 'contain' },
+  logo: { width: 72, height: 72, marginBottom: 20, borderRadius: 18, backgroundColor: 'transparent', overflow: 'hidden' },
   title: { fontSize: 34, fontWeight: '800', marginBottom: 8, textAlign: 'center', color: '#111' },
   subtitle: { fontSize: 16, lineHeight: 22, color: '#111', textAlign: 'center' },
   flexGrow: { flex: 1 },
