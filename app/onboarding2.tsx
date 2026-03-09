@@ -13,16 +13,16 @@ export default function Onboarding2() {
       <View style={styles.container}>
         <View style={styles.topSpacer} />
         <Image source={require('../assets/images/icon.png')} style={styles.logo} resizeMode="contain" />
-        <View style={styles.flexGrow} />
-        <Text style={styles.headline}>
-          Don’t want to be{'\n'}
-          like other people{'\n'}
-          and waste time{'\n'}
-          searching for{'\n'}
-          the best{'\n'}
-          solution?
-        </Text>
-        <View style={styles.flexGrow} />
+        <View style={styles.middle}>
+          <Text style={styles.headline}>
+            Don’t want to be{'\n'}
+            like other people{'\n'}
+            and waste time{'\n'}
+            searching for{'\n'}
+            the best{'\n'}
+            solution?
+          </Text>
+        </View>
         <TouchableOpacity style={styles.button} onPress={() => router.push('/onboarding3')} activeOpacity={0.85}>
           <Text style={styles.buttonText}>Continue</Text>
         </TouchableOpacity>
@@ -39,8 +39,9 @@ const styles = StyleSheet.create({
   topSpacer: { height: 12 },
   bottomSpacer: { height: 28 },
   logo: { width: 72, height: 72, marginBottom: 20, borderRadius: 18, resizeMode: 'contain', backgroundColor: 'transparent', overflow: 'hidden' },
-  headline: { fontSize: 26, lineHeight: 34, fontWeight: '800', textAlign: 'center', color: '#111' },
+  headline: { fontSize: 36, lineHeight: 46, fontWeight: '800', textAlign: 'center', color: '#111' },
+  middle: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   flexGrow: { flex: 1 },
   button: { backgroundColor: '#000', paddingVertical: 14, borderRadius: 14, width: '100%', maxWidth: 360 },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700', textAlign: 'center' },
+  buttonText: { color: '#fff', fontSize: 20, fontWeight: '700', textAlign: 'center' },
 });

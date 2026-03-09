@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function Personalization() {
@@ -14,7 +14,16 @@ export default function Personalization() {
   };
 
   const handleContinue = () => {
-    router.push({ pathname: '/personalization2', params: { q1, q2: '', q3 } });
+    const cityState = q1.trim();
+    if (!cityState) {
+      Alert.alert('Required', 'Please enter your city and state.');
+      return;
+    }
+    if (q3.length === 0) {
+      Alert.alert('Required', 'Please select at least one type of place you live in.');
+      return;
+    }
+    router.push({ pathname: '/personalization2', params: { q1: cityState, q2: '', q3 } });
   };
 
   return (
@@ -61,7 +70,7 @@ export default function Personalization() {
           activeOpacity={0.8}
         >
           <View style={[styles.checkbox, q3.includes(choice) && styles.checkboxSelected]}>
-            {q3.includes(choice) ? <View style={styles.checkboxInner} /> : null}
+            {q3.includes(choice) ? <Ionicons name="checkmark" size={16} color="#222" /> : null}
           </View>
           <Text style={[styles.choiceText, q3.includes(choice) && styles.choiceTextSelected]}>{choice}</Text>
         </TouchableOpacity>

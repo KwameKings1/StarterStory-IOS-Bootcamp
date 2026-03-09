@@ -64,7 +64,6 @@ export default function RootLayout() {
             <Stack.Screen name="onboardingLogos" />
             <Stack.Screen name="personalization" />
             <Stack.Screen name="personalization2" />
-            <Stack.Screen name="personalization3" />
             <Stack.Screen name="personalizingscreen" />
             <Stack.Screen name="signup" />
             <Stack.Screen name="login" />

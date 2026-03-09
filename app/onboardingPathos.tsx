@@ -32,7 +32,7 @@ export default function OnboardingPathos() {
         />
       </View>
       <View style={styles.titleWrap}>
-        <Text style={styles.title}>Darn it, not again!</Text>
+        <Text style={styles.title}>Darn it,{'\n'}not again!</Text>
       </View>
       <View style={styles.buttonWrap}>
         <TouchableOpacity
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
   logo: { width: 72, height: 72, marginBottom: 20, borderRadius: 18, resizeMode: 'contain', backgroundColor: 'transparent', overflow: 'hidden' },
   middle: {
     flex: 1,
-    justifyContent: 'flex-end',
+    justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 28,
     paddingTop: 28,
@@ -76,8 +76,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 28,
-    lineHeight: 36,
+    fontSize: 40,
+    lineHeight: 48,
     fontWeight: '800',
     textAlign: 'center',
     color: '#111',
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: '#fff',
-    fontSize: 16,
+    fontSize: 20,
     fontWeight: '700',
     textAlign: 'center',
   },

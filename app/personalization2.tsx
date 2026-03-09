@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function Personalization2() {
@@ -18,14 +18,23 @@ export default function Personalization2() {
   };
 
   const handleContinue = () => {
+    if (q4.length === 0) {
+      Alert.alert('Required', 'Please select at least one option for "Do you live with...?"');
+      return;
+    }
+    if (q5.length === 0) {
+      Alert.alert('Required', 'Please select at least one option for "Which matters more to you?"');
+      return;
+    }
     router.push({
-      pathname: '/personalization3',
+      pathname: '/personalizingscreen',
       params: {
         q1: q1 || '',
         q2: q2 || '',
         q3,
         q4,
         q5,
+        q6: [],
       },
     });
   };
@@ -63,7 +72,7 @@ export default function Personalization2() {
           activeOpacity={0.8}
         >
           <View style={[styles.checkbox, q4.includes(choice) && styles.checkboxSelected]}>
-            {q4.includes(choice) ? <View style={styles.checkboxInner} /> : null}
+            {q4.includes(choice) ? <Ionicons name="checkmark" size={16} color="#222" /> : null}
           </View>
           <Text style={[styles.choiceText, q4.includes(choice) && styles.choiceTextSelected]}>{choice}</Text>
         </TouchableOpacity>
@@ -78,7 +87,7 @@ export default function Personalization2() {
           activeOpacity={0.8}
         >
           <View style={[styles.checkbox, q5.includes(choice) && styles.checkboxSelected]}>
-            {q5.includes(choice) ? <View style={styles.checkboxInner} /> : null}
+            {q5.includes(choice) ? <Ionicons name="checkmark" size={16} color="#222" /> : null}
           </View>
           <Text style={[styles.choiceText, q5.includes(choice) && styles.choiceTextSelected]}>{choice}</Text>
         </TouchableOpacity>

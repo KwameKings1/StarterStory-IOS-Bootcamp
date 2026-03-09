@@ -2,7 +2,8 @@ import { PersonalizationAnswers, personalizationAtom } from '@/lib/atoms';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSetAtom } from 'jotai';
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Image, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { Animated, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function PersonalizingScreen() {
   const router = useRouter();
@@ -17,7 +18,20 @@ export default function PersonalizingScreen() {
   }>();
 
   const progressAnim = useRef(new Animated.Value(0)).current;
+  const spinValue = useRef(new Animated.Value(0)).current;
   const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const spinAnimation = Animated.loop(
+      Animated.timing(spinValue, {
+        toValue: 1,
+        duration: 2000,
+        useNativeDriver: true,
+      })
+    );
+    spinAnimation.start();
+    return () => spinAnimation.stop();
+  }, [spinValue]);
 
   useEffect(() => {
     const toArray = (value?: string | string[]) =>
@@ -54,20 +68,25 @@ export default function PersonalizingScreen() {
     };
   }, [q1, q2, q3, q4, q5, q6, setPersonalization, router, progressAnim]);
 
+  const spin = spinValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
+
   return (
     <SafeAreaView style={styles.safeArea}>
+      <TouchableOpacity style={styles.backButton} onPress={() => router.back()} activeOpacity={0.7} hitSlop={12}>
+        <Ionicons name="arrow-back" size={24} color="#111" />
+      </TouchableOpacity>
       <View style={styles.container}>
         <Text style={styles.title}>Generating</Text>
-        <Text style={styles.subtitle}>your first experience</Text>
-        <Image
+        <Text style={styles.subtitle}>your personalized experience</Text>
+        <Animated.Image
           source={require('../assets/images/icon.png')}
-          style={styles.logo}
+          style={[styles.logo, { transform: [{ rotate: spin }] }]}
           resizeMode="contain"
         />
         <Text style={styles.progress}>{progress}% complete</Text>
-        <View style={styles.button}>
-          <Text style={styles.buttonText}>Please Wait</Text>
-        </View>
       </View>
     </SafeAreaView>
   );
@@ -75,6 +94,7 @@ export default function PersonalizingScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#f7e7ce' },
+  backButton: { position: 'absolute', top: 56, left: 28, zIndex: 10 },
   container: {
     flex: 1,
     justifyContent: 'center',
@@ -86,13 +106,4 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 22, color: '#111', marginBottom: 32, textAlign: 'center', fontWeight: '400' },
   logo: { width: 88, height: 88, marginBottom: 32, borderRadius: 20 },
   progress: { fontSize: 20, color: '#999', marginBottom: 32, textAlign: 'center' },
-  button: {
-    backgroundColor: '#000',
-    paddingVertical: 18,
-    paddingHorizontal: 48,
-    borderRadius: 24,
-    width: '100%',
-    alignItems: 'center',
-  },
-  buttonText: { color: '#fff', fontSize: 18, fontWeight: '700', textAlign: 'center' },
 }); 
