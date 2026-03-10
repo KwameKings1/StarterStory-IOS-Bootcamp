@@ -1,29 +1,32 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function Personalization() {
   const router = useRouter();
-  const [q1, setQ1] = useState('');
   const [q3, setQ3] = useState<string[]>([]);
+  const [q4, setQ4] = useState<string[]>([]);
   const choices = ['Apartment', 'Condo', 'Townhouse', 'Single-family home', 'Mobile home'];
+  const choices4 = ['Kids', 'Elderly adults', 'Pets', 'Roommates'];
 
   const toggleChoice = (choice: string) => {
     setQ3(prev => prev.includes(choice) ? prev.filter(c => c !== choice) : [...prev, choice]);
   };
+  const toggleChoice4 = (choice: string) => {
+    setQ4(prev => prev.includes(choice) ? prev.filter(c => c !== choice) : [...prev, choice]);
+  };
 
   const handleContinue = () => {
-    const cityState = q1.trim();
-    if (!cityState) {
-      Alert.alert('Required', 'Please enter your city and state.');
-      return;
-    }
     if (q3.length === 0) {
       Alert.alert('Required', 'Please select at least one type of place you live in.');
       return;
     }
-    router.push({ pathname: '/personalization2', params: { q1: cityState, q2: '', q3 } });
+    if (q4.length === 0) {
+      Alert.alert('Required', 'Please select at least one option for "Do you live with...?"');
+      return;
+    }
+    router.push({ pathname: '/personalization2', params: { q1: '', q2: '', q3, q4 } });
   };
 
   return (
@@ -51,16 +54,7 @@ export default function Personalization() {
       <Text style={styles.title}>Let's personalize</Text>
       <Text style={styles.subtitle}>your account</Text>
 
-      <Text style={styles.question}>What city and state do you live in?<Text style={styles.required}>*</Text></Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Enter your city and state"
-        placeholderTextColor="#bbb"
-        value={q1}
-        onChangeText={setQ1}
-      />
-
-      <View style={styles.questionBlock}>
+      <View style={[styles.questionBlock, styles.questionBlockFirst]}>
         <Text style={styles.question}>What type of place do you live in?<Text style={styles.required}>*</Text></Text>
       {choices.map(choice => (
         <TouchableOpacity
@@ -70,11 +64,28 @@ export default function Personalization() {
           activeOpacity={0.8}
         >
           <View style={[styles.checkbox, q3.includes(choice) && styles.checkboxSelected]}>
-            {q3.includes(choice) ? <Ionicons name="checkmark" size={16} color="#222" /> : null}
+            {q3.includes(choice) ? <Ionicons name="checkmark" size={12} color="#222" /> : null}
           </View>
           <Text style={[styles.choiceText, q3.includes(choice) && styles.choiceTextSelected]}>{choice}</Text>
         </TouchableOpacity>
       ))}
+      </View>
+
+      <View style={styles.questionBlock}>
+        <Text style={styles.question}>Do you live with...?<Text style={styles.required}>*</Text></Text>
+        {choices4.map(choice => (
+          <TouchableOpacity
+            key={choice}
+            style={[styles.choice, q4.includes(choice) && styles.choiceSelected]}
+            onPress={() => toggleChoice4(choice)}
+            activeOpacity={0.8}
+          >
+            <View style={[styles.checkbox, q4.includes(choice) && styles.checkboxSelected]}>
+              {q4.includes(choice) ? <Ionicons name="checkmark" size={12} color="#222" /> : null}
+            </View>
+            <Text style={[styles.choiceText, q4.includes(choice) && styles.choiceTextSelected]}>{choice}</Text>
+          </TouchableOpacity>
+        ))}
       </View>
 
       <TouchableOpacity style={styles.button} onPress={handleContinue} activeOpacity={0.8}>
@@ -89,23 +100,23 @@ export default function Personalization() {
 const styles = StyleSheet.create({
   keyboardAvoid: { flex: 1, backgroundColor: '#f7e7ce' },
   backButton: { position: 'absolute', top: 56, left: 28, zIndex: 10 },
-  container: { flexGrow: 1, justifyContent: 'flex-start', alignItems: 'center', padding: 24, paddingBottom: 40, backgroundColor: '#f7e7ce' },
+  container: { flexGrow: 1, alignItems: 'center', padding: 24, paddingBottom: 40, backgroundColor: '#f7e7ce' },
   spacer: { height: 24 },
-  logoWrap: { marginBottom: 24 },
-  logo: { width: 72, height: 72, marginBottom: 20, borderRadius: 18, resizeMode: 'contain', backgroundColor: 'transparent', overflow: 'hidden' },
+  logoWrap: { marginBottom: 12 },
+  logo: { width: 72, height: 72, marginBottom: 10, borderRadius: 18, resizeMode: 'contain', backgroundColor: 'transparent', overflow: 'hidden' },
   title: { fontSize: 32, fontWeight: 'bold', marginBottom: 0, textAlign: 'center', color: '#111', marginTop: 0 },
-  subtitle: { fontSize: 20, color: '#111', marginBottom: 24, textAlign: 'center', fontWeight: '400' },
-  question: { fontSize: 18, fontWeight: 'bold', marginBottom: 8, color: '#111', alignSelf: 'flex-start' },
-  required: { color: 'red', fontSize: 18 },
-  input: { backgroundColor: '#f3f3f3', borderRadius: 10, padding: 12, marginBottom: 18, fontSize: 16, color: '#222', width: '100%' },
+  subtitle: { fontSize: 20, color: '#111', marginBottom: 16, textAlign: 'center', fontWeight: '400' },
+  question: { fontSize: 16, fontWeight: 'bold', marginBottom: 6, color: '#111', alignSelf: 'flex-start' },
+  required: { color: 'red', fontSize: 16 },
   questionBlock: { marginTop: 20, width: '100%' },
-  choice: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#f3f3f3', borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12, marginBottom: 12, width: '100%' },
+  questionBlockFirst: { marginTop: 10 },
+  choice: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#f3f3f3', borderRadius: 8, paddingVertical: 9, paddingHorizontal: 11, marginBottom: 9, width: '100%' },
   choiceSelected: { backgroundColor: '#7CFFB2' },
-  checkbox: { width: 22, height: 22, borderRadius: 5, borderWidth: 2, borderColor: '#ccc', backgroundColor: '#fff', marginRight: 12, alignItems: 'center', justifyContent: 'center' },
+  checkbox: { width: 20, height: 20, borderRadius: 5, borderWidth: 2, borderColor: '#ccc', backgroundColor: '#fff', marginRight: 10, alignItems: 'center', justifyContent: 'center' },
   checkboxSelected: { borderColor: '#222', backgroundColor: '#7CFFB2' },
   checkboxInner: { width: 12, height: 12, borderRadius: 2, backgroundColor: '#fff' },
-  choiceText: { fontSize: 16, color: '#888' },
+  choiceText: { fontSize: 15, color: '#888' },
   choiceTextSelected: { color: '#222', fontWeight: 'bold' },
-  button: { backgroundColor: '#000', paddingVertical: 14, paddingHorizontal: 32, borderRadius: 18, marginTop: 18, width: '100%', alignItems: 'center', marginBottom: 18 },
+  button: { backgroundColor: '#000', paddingVertical: 16, paddingHorizontal: 32, borderRadius: 18, marginTop: 14, width: '100%', alignItems: 'center', marginBottom: 18 },
   buttonText: { color: '#fff', fontSize: 20, fontWeight: 'bold', textAlign: 'center' },
 });
