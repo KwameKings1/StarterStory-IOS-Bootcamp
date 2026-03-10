@@ -9,7 +9,8 @@ import {
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAtom } from 'jotai';
-import { sessionsAtom, Session } from '@/lib/atoms';
+import { sessionsAtom, pendingImageUriAtom, Session } from '@/lib/atoms';
+import { readAsStringAsync } from 'expo-file-system/legacy';
 import { parseEdgeFunctionResponse, type OpenAICompletionResponse } from '@/lib/parseEdgeFunctionResponse';
 import { supabase, OPENAI_COMPLETION_EDGE_FUNCTION } from '@/lib/supabase';
 
@@ -32,6 +33,7 @@ export default function LoadingScreen() {
   const router = useRouter();
   const { prompt } = useLocalSearchParams<{ prompt: string }>();
   const [, setSessions] = useAtom(sessionsAtom);
+  const [imageUri, setImageUri] = useAtom(pendingImageUriAtom);
   const spinValue = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -50,15 +52,43 @@ export default function LoadingScreen() {
     (async () => {
       try {
         if (!prompt) throw new Error('No prompt provided');
+        const body: { prompt: string; imageUri?: string; imageBase64?: string } = { prompt };
+        if (imageUri) {
+          const isLocal = imageUri.startsWith('file://') || !imageUri.startsWith('http');
+          if (isLocal) {
+            try {
+              const base64 = await readAsStringAsync(imageUri, { encoding: 'base64' });
+              body.imageBase64 = base64;
+            } catch {
+              // If read fails (e.g. web or URI not readable), send as imageUri for URL-based flow
+              body.imageUri = imageUri;
+            }
+          } else {
+            body.imageUri = imageUri;
+          }
+          setImageUri(null);
+        }
         const response = await supabase.functions.invoke(OPENAI_COMPLETION_EDGE_FUNCTION, {
-          body: { prompt },
+          body,
         });
         if (!response) {
           throw new Error('Server did not respond. Please try again.');
         }
         if (response.error) {
-          const err = response.error as { message?: string };
-          throw new Error(err?.message || String(response.error));
+          const err = response.error as { message?: string; context?: Response };
+          let message = (response.data as { error?: string; details?: string } | null)?.error ?? err?.message ?? String(response.error);
+          if (message === 'Edge Function returned a non-2xx status code' && err?.context) {
+            try {
+              const body = await (err.context as Response).json() as { error?: string };
+              if (body?.error) message = body.error;
+            } catch {
+              // keep generic message
+            }
+          }
+          if (message === 'Edge Function returned a non-2xx status code') {
+            message = 'The solution service returned an error. Check that the openai-completion edge function is deployed and OPENAI_API_KEY is set in Supabase secrets.';
+          }
+          throw new Error(message);
         }
         const raw = response.data;
         if (raw === null || raw === undefined) {
@@ -72,11 +102,12 @@ export default function LoadingScreen() {
         });
         router.replace(`/detail?id=${session.id}`);
       } catch (error) {
+        setImageUri(null);
         Alert.alert('Error', (error as Error).message);
         router.replace('/(tabs)');
       }
     })();
-  }, [prompt, router, setSessions]);
+  }, [prompt, imageUri, router, setSessions, setImageUri]);
 
   const spin = spinValue.interpolate({
     inputRange: [0, 1],

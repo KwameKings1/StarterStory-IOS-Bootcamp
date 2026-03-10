@@ -10,12 +10,14 @@ import {
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
+  Alert,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { sessionsAtom, sessionsByUserAtom, currentUserIdAtom, Session } from '@/lib/atoms';
+import { sessionsAtom, sessionsByUserAtom, currentUserIdAtom, pendingImageUriAtom, Session } from '@/lib/atoms';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 
 const SESSIONS_STORAGE_KEY = 'sessions_by_user';
 
@@ -24,7 +26,27 @@ export default function HomeScreen() {
   const [sessions] = useAtom(sessionsAtom);
   const userId = useAtomValue(currentUserIdAtom);
   const setSessionsByUser = useSetAtom(sessionsByUserAtom);
+  const setPendingImageUri = useSetAtom(pendingImageUriAtom);
   const [input, setInput] = useState('');
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
+
+  const handleTakePhoto = async () => {
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Camera access', 'Camera permission is needed to take a photo of your repair problem.');
+      return;
+    }
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ['images'],
+      allowsEditing: false,
+      quality: 0.8,
+    });
+    if (!result.canceled && result.assets[0]) {
+      setPhotoUri(result.assets[0].uri);
+    }
+  };
+
+  const clearPhoto = () => setPhotoUri(null);
 
   // Prime sessions from AsyncStorage on mount so previous entries show immediately after login
   useEffect(() => {
@@ -48,8 +70,14 @@ export default function HomeScreen() {
   }, [userId, setSessionsByUser]);
 
   const handleSubmit = () => {
-    if (!input.trim()) return;
-    router.push(`/loading?prompt=${encodeURIComponent(input.trim())}`);
+    const text = input.trim();
+    if (!text && !photoUri) return;
+    const prompt = text || "I have a home repair problem (see attached photo).";
+    if (photoUri) {
+      setPendingImageUri(photoUri);
+      setPhotoUri(null);
+    }
+    router.push(`/loading?prompt=${encodeURIComponent(prompt)}`);
     setInput('');
   };
 
@@ -103,6 +131,14 @@ export default function HomeScreen() {
         />
 
         {/* Bottom input bar */}
+        {photoUri ? (
+          <View style={styles.photoPreviewWrap}>
+            <Image source={{ uri: photoUri }} style={styles.photoPreview} resizeMode="cover" />
+            <TouchableOpacity style={styles.removePhotoButton} onPress={clearPhoto} hitSlop={8}>
+              <Ionicons name="close-circle" size={28} color="#fff" />
+            </TouchableOpacity>
+          </View>
+        ) : null}
         <View style={styles.inputBar}>
           <TextInput
             style={styles.textInput}
@@ -113,8 +149,8 @@ export default function HomeScreen() {
             multiline
             maxLength={500}
           />
-          <TouchableOpacity style={styles.mediaButton} hitSlop={8}>
-            <Ionicons name="images-outline" size={22} color="#fff" />
+          <TouchableOpacity style={styles.mediaButton} onPress={handleTakePhoto} hitSlop={8}>
+            <Ionicons name="camera-outline" size={22} color="#fff" />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.sendButton}
@@ -166,6 +202,14 @@ const styles = StyleSheet.create({
   entryDate: { fontSize: 13, color: '#666', marginBottom: 2 },
   entryTitle: { fontSize: 16, fontWeight: '600', color: '#111' },
   emptyText: { textAlign: 'center', marginTop: 24, color: '#999', fontSize: 15 },
+  photoPreviewWrap: {
+    position: 'relative',
+    alignSelf: 'center',
+    marginBottom: 8,
+    marginHorizontal: 24,
+  },
+  photoPreview: { width: 120, height: 120, borderRadius: 12 },
+  removePhotoButton: { position: 'absolute', top: -6, right: -6 },
   inputBar: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -57,15 +57,6 @@ export default function Detail() {
             <Text style={styles.placeholderText}>Instructions will appear here.</Text>
           )}
         </View>
-
-        <View style={[styles.card, cardShadow]}>
-          <Text style={styles.cardTitle}>Recommendations for the Future</Text>
-          <Text style={styles.cardBody}>
-            {session.furtherImpact && session.furtherImpact.trim()
-              ? session.furtherImpact
-              : 'The output will present the best home repair solution to the problem described by the user.'}
-          </Text>
-        </View>
       </View>
 
       <TouchableOpacity style={styles.button} onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
@@ -134,12 +125,6 @@ const styles = StyleSheet.create({
   },
   stepText: { flex: 1, fontSize: 15, color: '#111', lineHeight: 22 },
   placeholderText: { fontSize: 15, color: '#666', lineHeight: 22 },
-  cardBody: {
-    fontSize: 15,
-    color: '#111',
-    lineHeight: 24,
-    fontWeight: '400',
-  },
   button: {
     width: '100%',
     backgroundColor: '#000',

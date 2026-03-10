@@ -51,7 +51,7 @@ export default function Login() {
           />
           <Text style={styles.title}>Welcome back</Text>
           <Text style={styles.subtitle}>
-            ready to check out more DIY{'\n'}
+            ready for more DIY{'\n'}
             home repair solutions?
           </Text>
 

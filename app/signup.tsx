@@ -1,9 +1,10 @@
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -21,10 +22,27 @@ const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeu
 
 export default function SignUp() {
   const router = useRouter();
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollY = useRef(0);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      () => {
+        setTimeout(() => {
+          scrollRef.current?.scrollTo({
+            y: scrollY.current + 140,
+            animated: true,
+          });
+        }, 100);
+      }
+    );
+    return () => showSub.remove();
+  }, []);
 
   const handleSignUp = async () => {
     if (password !== confirm) {
@@ -42,8 +60,12 @@ export default function SignUp() {
     <KeyboardAvoidingView
       style={styles.keyboardAvoid}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
     >
       <ScrollView
+        ref={scrollRef}
+        onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }}
+        scrollEventThrottle={16}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}

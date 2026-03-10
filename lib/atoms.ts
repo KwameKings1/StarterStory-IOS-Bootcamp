@@ -57,3 +57,6 @@ export interface PersonalizationAnswers {
 }
 
 export const personalizationAtom = atomWithStorage<PersonalizationAnswers | null>('personalization', null);
+
+/** Optional image URI passed from home to loading when user submits a photo. Cleared after loading reads it. */
+export const pendingImageUriAtom = atom<string | null>(null);

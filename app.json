@@ -35,7 +35,13 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow Home Boafo to access your camera to take a photo of your repair problem."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
