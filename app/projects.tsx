@@ -23,7 +23,7 @@ export default function ProjectsScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton} hitSlop={12}>
           <Ionicons name="arrow-back" size={24} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.navTitle}>Projects</Text>
+        <Text style={styles.navTitle}>Archived Projects</Text>
         <View style={styles.navSpacer} />
       </View>
 
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   backButton: { padding: 4 },
   navTitle: { fontSize: 18, fontWeight: '700', color: '#111' },
   navSpacer: { width: 32 },
-  accountHeader: { alignItems: 'center', marginBottom: 24 },
+  accountHeader: { alignItems: 'center', marginBottom: 24, marginTop: 24 },
   accountIcon: { width: 64, height: 64, borderRadius: 14, marginBottom: 16 },
   sectionSubtitle: { fontSize: 15, color: '#666', textAlign: 'center', marginBottom: 4 },
   sectionTitle: {

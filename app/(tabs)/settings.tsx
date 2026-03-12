@@ -70,7 +70,7 @@ export default function Settings() {
             activeOpacity={0.7}
             onPress={() => router.push('/projects')}
           >
-            <Text style={styles.listItemText}>Projects</Text>
+            <Text style={styles.listItemText}>Archived Projects</Text>
             <Ionicons name="chevron-forward" size={20} color="#999" />
           </TouchableOpacity>
           <TouchableOpacity

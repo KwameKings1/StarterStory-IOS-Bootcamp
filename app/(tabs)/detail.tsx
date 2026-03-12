@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, Image, ScrollView, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, Image, ScrollView, StyleSheet, TouchableOpacity, Platform, SafeAreaView } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAtom, useSetAtom, useAtomValue } from 'jotai';
 import { sessionsAtom, archivedSessionsAtom, archivedSessionsByUserAtom, currentUserIdAtom, Session } from '@/lib/atoms';
+import { Ionicons } from '@expo/vector-icons';
 
 const cardShadow = Platform.select({
   ios: {
@@ -45,18 +46,29 @@ export default function Detail() {
   }
 
   return (
-    <View style={styles.page}>
+    <SafeAreaView style={styles.safeArea}>
+      {archived === '1' && (
+        <View style={styles.navBar}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton} hitSlop={12}>
+            <Ionicons name="arrow-back" size={24} color="#111" />
+          </TouchableOpacity>
+          <Text style={styles.navTitle} numberOfLines={1}>{session.title || 'Archived entry'}</Text>
+          <View style={styles.navSpacer} />
+        </View>
+      )}
     <ScrollView
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.topBlock}>
         <View style={styles.header}>
-          <Image
-            source={require('../../assets/images/icon.png')}
-            style={styles.appIcon}
-            resizeMode="contain"
-          />
+          <TouchableOpacity onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
+            <Image
+              source={require('../../assets/images/icon.png')}
+              style={styles.appIcon}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
           <Text style={styles.title}>{session.title || 'Solution Name'}</Text>
         </View>
 
@@ -85,12 +97,26 @@ export default function Detail() {
         <Text style={styles.buttonText}>Got another problem?</Text>
       </TouchableOpacity>
     </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: '#f7e7ce' },
   page: { flex: 1, backgroundColor: '#f7e7ce' },
+  navBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: 'rgba(0,0,0,0.1)',
+    backgroundColor: '#f7e7ce',
+  },
+  backButton: { padding: 4 },
+  navTitle: { flex: 1, fontSize: 18, fontWeight: '700', color: '#111', textAlign: 'center', marginHorizontal: 8 },
+  navSpacer: { width: 32 },
   container: { padding: 24, paddingBottom: 40 },
   scrollContent: {
     flexGrow: 1,
