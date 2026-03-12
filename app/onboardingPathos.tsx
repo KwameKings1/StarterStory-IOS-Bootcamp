@@ -32,7 +32,7 @@ export default function OnboardingPathos() {
         />
       </View>
       <View style={styles.titleWrap}>
-        <Text style={styles.title}>Darn it,{'\n'}not again!</Text>
+        <Text style={styles.title}>Oh no!</Text>
       </View>
       <View style={styles.buttonWrap}>
         <TouchableOpacity
@@ -76,8 +76,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 40,
-    lineHeight: 48,
+    fontSize: 52,
+    lineHeight: 60,
     fontWeight: '800',
     textAlign: 'center',
     color: '#111',
