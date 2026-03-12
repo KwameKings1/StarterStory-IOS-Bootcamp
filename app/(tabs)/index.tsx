@@ -11,13 +11,15 @@ import {
   Platform,
   SafeAreaView,
   Alert,
+  Share,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { sessionsAtom, sessionsByUserAtom, currentUserIdAtom, pendingImageUriAtom, Session } from '@/lib/atoms';
+import { sessionsAtom, sessionsByUserAtom, currentUserIdAtom, pendingImageUriAtom, archivedSessionsByUserAtom, Session } from '@/lib/atoms';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
+import { Swipeable } from 'react-native-gesture-handler';
 
 const SESSIONS_STORAGE_KEY = 'sessions_by_user';
 
@@ -25,7 +27,10 @@ export default function HomeScreen() {
   const router = useRouter();
   const [sessions] = useAtom(sessionsAtom);
   const userId = useAtomValue(currentUserIdAtom);
+  const archivedByUser = useAtomValue(archivedSessionsByUserAtom);
   const setSessionsByUser = useSetAtom(sessionsByUserAtom);
+  const setArchivedByUser = useSetAtom(archivedSessionsByUserAtom);
+  const setSessions = useSetAtom(sessionsAtom);
   const setPendingImageUri = useSetAtom(pendingImageUriAtom);
   const [input, setInput] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -81,6 +86,77 @@ export default function HomeScreen() {
     setInput('');
   };
 
+  const handleShare = async (item: Session) => {
+    try {
+      const parts: string[] = [item.title];
+      if (item.summary) parts.push(`Original question:\n${item.summary}`);
+      if (item.facts && item.facts.length > 0) {
+        const steps = item.facts.map((step, i) => `${i + 1}. ${step}`).join('\n');
+        parts.push(`Step by step instructions:\n${steps}`);
+      }
+      await Share.share({
+        message: parts.join('\n\n'),
+        title: item.title,
+      });
+    } catch {
+      // user cancelled or share failed
+    }
+  };
+
+  const handleArchive = (item: Session) => {
+    if (!userId) return;
+    setSessions(async (prev) => {
+      const p = await Promise.resolve(prev);
+      return p.filter((s: Session) => s.id !== item.id);
+    });
+    const byUser =
+      archivedByUser &&
+      typeof archivedByUser === 'object' &&
+      !(archivedByUser instanceof Promise)
+        ? archivedByUser
+        : {};
+    setArchivedByUser({
+      ...byUser,
+      [userId]: [...(byUser[userId] ?? []), item],
+    });
+  };
+
+  const handleDelete = (item: Session) => {
+    Alert.alert(
+      'Delete entry',
+      `Remove "${item.title}"? This cannot be undone.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () =>
+            setSessions(async (prev) => {
+              const p = await Promise.resolve(prev);
+              return p.filter((s: Session) => s.id !== item.id);
+            }),
+        },
+      ]
+    );
+  };
+
+  const renderRightActions = (item: Session) => (
+    <View style={styles.actionsRow}>
+      <TouchableOpacity style={[styles.actionBtn, styles.actionShare]} onPress={() => handleShare(item)}>
+        <Ionicons name="share-outline" size={20} color="#fff" />
+        <Text style={styles.actionLabel}>Share</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={[styles.actionBtn, styles.actionArchive]} onPress={() => handleArchive(item)}>
+        <Ionicons name="archive-outline" size={20} color="#fff" />
+        <Text style={styles.actionLabel}>Archive</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={[styles.actionBtn, styles.actionDelete]} onPress={() => handleDelete(item)}>
+        <Ionicons name="trash-outline" size={20} color="#fff" />
+        <Text style={styles.actionLabel}>Delete</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
   return (
     <KeyboardAvoidingView
       style={styles.keyboardAvoid}
@@ -111,17 +187,19 @@ export default function HomeScreen() {
           data={sessions}
           keyExtractor={(item: Session) => item.id}
           renderItem={({ item }) => (
-            <TouchableOpacity
-              style={styles.entryItem}
-              onPress={() => router.push(`/detail?id=${item.id}`)}
-              activeOpacity={0.7}
-            >
-              <View style={styles.entryTextWrap}>
-                <Text style={styles.entryDate}>{item.date}</Text>
-                <Text style={styles.entryTitle}>{item.title}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color="#999" />
-            </TouchableOpacity>
+            <Swipeable renderRightActions={() => renderRightActions(item)}>
+              <TouchableOpacity
+                style={styles.entryItem}
+                onPress={() => router.push(`/detail?id=${item.id}`)}
+                activeOpacity={0.7}
+              >
+                <View style={styles.entryTextWrap}>
+                  <Text style={styles.entryDate}>{item.date}</Text>
+                  <Text style={styles.entryTitle}>{item.title}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color="#999" />
+              </TouchableOpacity>
+            </Swipeable>
           )}
           ListEmptyComponent={
             <Text style={styles.emptyText}>No previous entries</Text>
@@ -202,6 +280,17 @@ const styles = StyleSheet.create({
   entryDate: { fontSize: 13, color: '#666', marginBottom: 2 },
   entryTitle: { fontSize: 16, fontWeight: '600', color: '#111' },
   emptyText: { textAlign: 'center', marginTop: 24, color: '#999', fontSize: 15 },
+  actionsRow: { flexDirection: 'row', alignItems: 'stretch', marginBottom: 10 },
+  actionBtn: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 72,
+    paddingHorizontal: 8,
+  },
+  actionShare: { backgroundColor: '#007AFF' },
+  actionArchive: { backgroundColor: '#FF9500' },
+  actionDelete: { backgroundColor: '#FF3B30' },
+  actionLabel: { color: '#fff', fontSize: 11, marginTop: 4 },
   photoPreviewWrap: {
     position: 'relative',
     alignSelf: 'center',

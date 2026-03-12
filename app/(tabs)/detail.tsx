@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, Image, ScrollView, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { useAtom } from 'jotai';
-import { sessionsAtom, Session } from '@/lib/atoms';
+import { useAtom, useSetAtom, useAtomValue } from 'jotai';
+import { sessionsAtom, archivedSessionsAtom, archivedSessionsByUserAtom, currentUserIdAtom, Session } from '@/lib/atoms';
 
 const cardShadow = Platform.select({
   ios: {
@@ -16,9 +16,25 @@ const cardShadow = Platform.select({
 
 export default function Detail() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, archived } = useLocalSearchParams<{ id: string; archived?: string }>();
   const [sessions] = useAtom(sessionsAtom);
-  const session = sessions.find((s: Session) => s.id === id);
+  const [archivedSessions] = useAtom(archivedSessionsAtom);
+  const setSessions = useSetAtom(sessionsAtom);
+  const setArchivedByUser = useSetAtom(archivedSessionsByUserAtom);
+  const userId = useAtomValue(currentUserIdAtom);
+  const session: Session | undefined = archived === '1'
+    ? archivedSessions.find((s: Session) => s.id === id)
+    : sessions.find((s: Session) => s.id === id);
+
+  const restoreFromArchive = () => {
+    if (!session || !userId) return;
+    setSessions((prev) => [...prev, session]);
+    setArchivedByUser((prev) => ({
+      ...prev,
+      [userId]: (prev[userId] ?? []).filter((s) => s.id !== session.id),
+    }));
+    router.back();
+  };
 
   if (!session) {
     return (
@@ -58,6 +74,12 @@ export default function Detail() {
           )}
         </View>
       </View>
+
+      {archived === '1' && (
+        <TouchableOpacity style={styles.restoreButton} onPress={restoreFromArchive} activeOpacity={0.8}>
+          <Text style={styles.restoreButtonText}>Restore to entries</Text>
+        </TouchableOpacity>
+      )}
 
       <TouchableOpacity style={styles.button} onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
         <Text style={styles.buttonText}>Got another problem?</Text>
@@ -125,6 +147,18 @@ const styles = StyleSheet.create({
   },
   stepText: { flex: 1, fontSize: 15, color: '#111', lineHeight: 22 },
   placeholderText: { fontSize: 15, color: '#666', lineHeight: 22 },
+  restoreButton: {
+    width: '100%',
+    backgroundColor: 'transparent',
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    borderRadius: 999,
+    alignItems: 'center',
+    marginTop: 8,
+    borderWidth: 2,
+    borderColor: '#000',
+  },
+  restoreButtonText: { color: '#000', fontSize: 16, fontWeight: '600' },
   button: {
     width: '100%',
     backgroundColor: '#000',

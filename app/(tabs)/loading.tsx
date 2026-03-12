@@ -8,8 +8,8 @@ import {
   Animated,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { useAtom } from 'jotai';
-import { sessionsAtom, pendingImageUriAtom, Session } from '@/lib/atoms';
+import { useAtom, useAtomValue } from 'jotai';
+import { sessionsAtom, pendingImageUriAtom, personalizationAtom, Session } from '@/lib/atoms';
 import { readAsStringAsync } from 'expo-file-system/legacy';
 import { parseEdgeFunctionResponse, type OpenAICompletionResponse } from '@/lib/parseEdgeFunctionResponse';
 import { supabase, OPENAI_COMPLETION_EDGE_FUNCTION } from '@/lib/supabase';
@@ -34,6 +34,7 @@ export default function LoadingScreen() {
   const { prompt } = useLocalSearchParams<{ prompt: string }>();
   const [, setSessions] = useAtom(sessionsAtom);
   const [imageUri, setImageUri] = useAtom(pendingImageUriAtom);
+  const personalization = useAtomValue(personalizationAtom);
   const spinValue = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -52,7 +53,14 @@ export default function LoadingScreen() {
     (async () => {
       try {
         if (!prompt) throw new Error('No prompt provided');
-        const body: { prompt: string; imageUri?: string; imageBase64?: string } = { prompt };
+        const body: { prompt: string; imageUri?: string; imageBase64?: string; homeProfile?: string } = { prompt };
+        if (personalization && (personalization.q3?.length || personalization.q4?.length || personalization.q5?.length)) {
+          const parts: string[] = [];
+          if (personalization.q3?.length) parts.push(`Place type(s): ${personalization.q3.join(', ')}`);
+          if (personalization.q4?.length) parts.push(`Lives with: ${personalization.q4.join(', ')}`);
+          if (personalization.q5?.length) parts.push(`Priorities: ${personalization.q5.join(', ')}`);
+          if (parts.length) body.homeProfile = parts.join('. ');
+        }
         if (imageUri) {
           const isLocal = imageUri.startsWith('file://') || !imageUri.startsWith('http');
           if (isLocal) {
@@ -107,7 +115,7 @@ export default function LoadingScreen() {
         router.replace('/(tabs)');
       }
     })();
-  }, [prompt, imageUri, router, setSessions, setImageUri]);
+  }, [prompt, imageUri, router, setSessions, setImageUri, personalization]);
 
   const spin = spinValue.interpolate({
     inputRange: [0, 1],

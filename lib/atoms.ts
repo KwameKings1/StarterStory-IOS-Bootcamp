@@ -21,11 +21,28 @@ export const sessionsByUserAtom = atomWithStorage<Record<string, Session[]>>(
   { getOnInit: true }
 );
 
+const archivedSessionsByUserStorage = createJSONStorage<Record<string, Session[]>>(() => AsyncStorage);
+
+export const archivedSessionsByUserAtom = atomWithStorage<Record<string, Session[]>>(
+  'archived_sessions_by_user',
+  {},
+  archivedSessionsByUserStorage,
+  { getOnInit: true }
+);
+
 /** Set by (tabs) layout when signed-in; used to scope sessions per user. */
 export const currentUserIdAtom = atom<string | null>(null);
 
 /** Sessions for the currently signed-in user. Read/write is scoped to currentUserId. */
 type SessionsUpdate = Session[] | ((prev: Session[] | Promise<Session[]>) => Session[] | Promise<Session[]>);
+
+/** Archived sessions for the currently signed-in user (read-only). */
+export const archivedSessionsAtom = atom((get) => {
+  const userId = get(currentUserIdAtom);
+  const byUser = get(archivedSessionsByUserAtom);
+  if (!userId) return [];
+  return byUser[userId] ?? [];
+});
 
 export const sessionsAtom = atom(
   (get) => {

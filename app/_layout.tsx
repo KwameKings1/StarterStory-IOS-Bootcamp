@@ -6,6 +6,7 @@ import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
 
 export default function RootLayout() {
@@ -44,13 +45,20 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider value={DefaultTheme}>
-      <Stack
-        screenOptions={{ headerShown: false, gestureEnabled: false }}
-      >
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider value={DefaultTheme}>
+        <Stack
+          screenOptions={{ headerShown: false, gestureEnabled: false }}
+        >
         {isSignedIn ? (
           <>
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="account" />
+            <Stack.Screen name="change-password" />
+            <Stack.Screen name="projects" />
+            <Stack.Screen name="homeprofile" />
+            <Stack.Screen name="legalandsupport" />
+            <Stack.Screen name="about" />
             <Stack.Screen name="+not-found" />
           </>
         ) : (
@@ -73,5 +81,6 @@ export default function RootLayout() {
       </Stack>
       <StatusBar style="auto" />
     </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

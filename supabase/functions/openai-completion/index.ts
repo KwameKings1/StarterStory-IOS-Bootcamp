@@ -1,8 +1,9 @@
 // Supabase Edge Function: openai-completion
-// Accepts: { prompt: string, imageUri?: string, imageBase64?: string }
+// Accepts: { prompt: string, imageUri?: string, imageBase64?: string, homeProfile?: string }
 // - prompt: required text description (or fallback when image is used)
 // - imageUri: optional URL (http/https) to fetch image from (e.g. Supabase Storage public URL)
 // - imageBase64: optional base64-encoded image data (preferred when app sends a local photo)
+// - homeProfile: optional context about the user's home (e.g. place type, who they live with, priorities) to tailor solutions
 // Returns: { name_of_solution, step_by_step_instructions, recommendations } for the app's parseEdgeFunctionResponse
 
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
@@ -18,10 +19,23 @@ const SYSTEM_PROMPT = `You are a helpful home repair assistant. Given a problem 
 
 If an image is provided, use it to better understand the problem (e.g. type of fixture, damage, location) and tailor the solution.`;
 
+function buildSystemPrompt(homeProfile?: string): string {
+  if (!homeProfile || typeof homeProfile !== "string" || !homeProfile.trim()) {
+    return SYSTEM_PROMPT;
+  }
+  return `${SYSTEM_PROMPT}
+
+Important: The user has provided the following home context. Use it to tailor your solution when applicable:
+"${homeProfile.trim()}"
+
+Examples: If they live with Pets, prefer pet-safe or pet-friendly products and warn about pet hazards. If they live with Kids or Elderly adults, mention child- or senior-safe practices. If they prioritize "Save money", suggest budget options; if "Long-term durability", emphasize quality and longevity; if "Quickest fix", give the fastest approach.`;
+}
+
 type RequestBody = {
   prompt?: string;
   imageUri?: string;
   imageBase64?: string;
+  homeProfile?: string;
 };
 
 function toBase64Url(mime: string, base64: string): string {
@@ -81,6 +95,7 @@ Deno.serve(async (req) => {
     }
 
     const userContent = buildUserContent(prompt, imageDataUrl);
+    const systemContent = buildSystemPrompt(typeof body.homeProfile === "string" ? body.homeProfile : undefined);
 
     const openaiRes = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
@@ -91,7 +106,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model: "gpt-4o",
         messages: [
-          { role: "system", content: SYSTEM_PROMPT },
+          { role: "system", content: systemContent },
           { role: "user", content: userContent },
         ],
         response_format: { type: "json_object" },
