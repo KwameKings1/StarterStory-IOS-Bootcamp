@@ -12,7 +12,7 @@ export default function Start() {
       <View style={styles.container}>
         <View style={styles.flexGrow} />
         <Image source={require('../assets/images/icon.png')} style={styles.logo} resizeMode="contain" />
-        <Text style={styles.title}>Home Boafo</Text>
+        <Text style={styles.title}>MyHomey</Text>
         <Text style={styles.subtitle}>Your DIY companion{'\n'}for home repairs</Text>
         <View style={styles.flexGrow} />
         <TouchableOpacity style={styles.button} onPress={() => router.push(nextPath)} activeOpacity={0.85}>

@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Image, ScrollView, StyleSheet, TouchableOpacity, Platform, SafeAreaView } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Platform, SafeAreaView } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAtom, useSetAtom, useAtomValue } from 'jotai';
 import { sessionsAtom, archivedSessionsAtom, archivedSessionsByUserAtom, currentUserIdAtom, Session } from '@/lib/atoms';
@@ -63,11 +64,7 @@ export default function Detail() {
       <View style={styles.topBlock}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
-            <Image
-              source={require('../../assets/images/icon.png')}
-              style={styles.appIcon}
-              resizeMode="contain"
-            />
+            <AppIcon style={styles.appIcon} />
           </TouchableOpacity>
           <Text style={styles.title}>{session.title || 'Solution Name'}</Text>
         </View>

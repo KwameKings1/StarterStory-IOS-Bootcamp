@@ -7,14 +7,14 @@ import {
   ScrollView,
   SafeAreaView,
   Linking,
-  Image,
   Platform,
 } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
-const PRIVACY_POLICY_URL = 'https://spangled-soybean-796.notion.site/Home-Boafo-Privacy-Policy-31a65221a29180d2965decbfaa3695e0';
-const TERMS_OF_SERVICE_URL = 'https://spangled-soybean-796.notion.site/Home-Boafo-Terms-of-Service-31a65221a29180f8891deff30366ae22';
+const PRIVACY_POLICY_URL = 'https://spangled-soybean-796.notion.site/MyHomey-Privacy-Policy-31a65221a29180d2965decbfaa3695e0';
+const TERMS_OF_SERVICE_URL = 'https://spangled-soybean-796.notion.site/MyHomey-Terms-of-Service-31a65221a29180f8891deff30366ae22';
 const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 const SUPPORT_EMAIL = 'kings@ayanode.com';
 
@@ -50,11 +50,7 @@ export default function LegalAndSupport() {
       >
         <View style={styles.accountHeader}>
           <TouchableOpacity onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
-            <Image
-              source={require('../assets/images/icon.png')}
-              style={styles.accountIcon}
-              resizeMode="contain"
-            />
+            <AppIcon style={styles.accountIcon} />
           </TouchableOpacity>
           <Text style={styles.sectionSubtitle}>Legal documents and support</Text>
         </View>

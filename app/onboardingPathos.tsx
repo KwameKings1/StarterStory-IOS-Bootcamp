@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function OnboardingPathos() {
@@ -18,11 +19,7 @@ export default function OnboardingPathos() {
         <Ionicons name="arrow-back" size={24} color="#111" />
       </TouchableOpacity>
       <View style={styles.topRow}>
-        <Image
-          source={require('../assets/images/icon.png')}
-          style={styles.logo}
-          resizeMode="contain"
-        />
+        <AppIcon style={styles.logo} />
       </View>
       <View style={styles.middle}>
         <Image

@@ -6,10 +6,10 @@ import {
   StyleSheet,
   ScrollView,
   SafeAreaView,
-  Image,
   Platform,
   Alert,
 } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 import { useRouter } from 'expo-router';
 import { useAtom } from 'jotai';
 import { Ionicons } from '@expo/vector-icons';
@@ -86,11 +86,7 @@ export default function HomeProfileScreen() {
       >
         <View style={styles.accountHeader}>
           <TouchableOpacity onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
-            <Image
-              source={require('../assets/images/icon.png')}
-              style={styles.accountIcon}
-              resizeMode="contain"
-            />
+            <AppIcon style={styles.accountIcon} />
           </TouchableOpacity>
           <Text style={styles.sectionSubtitle}>Your home context shapes the solutions you get</Text>
         </View>

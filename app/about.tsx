@@ -6,11 +6,11 @@ import {
   StyleSheet,
   ScrollView,
   SafeAreaView,
-  Image,
   Platform,
   Share,
   Alert,
 } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -27,8 +27,8 @@ export default function About() {
   const handleShare = async () => {
     try {
       await Share.share({
-        message: 'Check out Home Boafo — your DIY companion for home repairs!',
-        title: 'Home Boafo',
+        message: 'Check out MyHomey — your DIY companion for home repairs!',
+        title: 'MyHomey',
       });
     } catch (err) {
       if ((err as Error).message !== 'User did not share') {
@@ -53,13 +53,9 @@ export default function About() {
       >
         <View style={styles.accountHeader}>
           <TouchableOpacity onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
-            <Image
-              source={require('../assets/images/icon.png')}
-              style={styles.accountIcon}
-              resizeMode="contain"
-            />
+            <AppIcon style={styles.accountIcon} />
           </TouchableOpacity>
-          <Text style={styles.sectionSubtitle}>About Home Boafo</Text>
+          <Text style={styles.sectionSubtitle}>About MyHomey</Text>
         </View>
 
         <View style={[styles.versionCard, listItemShadow]}>
@@ -70,7 +66,7 @@ export default function About() {
         <Text style={styles.sectionTitle}>Release notes</Text>
         <View style={[styles.notesCard, listItemShadow]}>
           <Text style={styles.notesText}>
-            Version 1.0.0 — Initial release. Home Boafo helps you with step-by-step home repair solutions.
+            Version 1.0.0 — Initial release. MyHomey helps you with step-by-step home repair solutions.
           </Text>
         </View>
 
@@ -79,7 +75,7 @@ export default function About() {
           onPress={handleShare}
           activeOpacity={0.7}
         >
-          <Text style={styles.listItemText}>Share Home Boafo</Text>
+          <Text style={styles.listItemText}>Share MyHomey</Text>
           <Ionicons name="share-outline" size={20} color="#999" />
         </TouchableOpacity>
       </ScrollView>

@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function Onboarding2() {
@@ -12,7 +13,7 @@ export default function Onboarding2() {
       </TouchableOpacity>
       <View style={styles.container}>
         <View style={styles.topSpacer} />
-        <Image source={require('../assets/images/icon.png')} style={styles.logo} resizeMode="contain" />
+        <AppIcon style={styles.logo} />
         <View style={styles.middle}>
           <Text style={styles.headline}>
             Don’t want to be{'\n'}

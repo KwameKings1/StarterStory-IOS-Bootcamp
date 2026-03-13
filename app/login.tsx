@@ -3,7 +3,6 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
   Alert,
-  Image,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -14,9 +13,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 
-const PRIVACY_POLICY_URL = 'https://spangled-soybean-796.notion.site/Home-Boafo-Privacy-Policy-31a65221a29180d2965decbfaa3695e0';
-const TERMS_OF_SERVICE_URL = 'https://spangled-soybean-796.notion.site/Home-Boafo-Terms-of-Service-31a65221a29180f8891deff30366ae22';
+const PRIVACY_POLICY_URL = 'https://spangled-soybean-796.notion.site/MyHomey-Privacy-Policy-31a65221a29180d2965decbfaa3695e0';
+const TERMS_OF_SERVICE_URL = 'https://spangled-soybean-796.notion.site/MyHomey-Terms-of-Service-31a65221a29180f8891deff30366ae22';
 const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
 export default function Login() {
@@ -44,11 +44,7 @@ export default function Login() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.container}>
-          <Image
-            source={require('../assets/images/icon.png')}
-            style={styles.logo}
-            resizeMode="contain"
-          />
+          <AppIcon style={styles.logo} />
           <Text style={styles.title}>Welcome back</Text>
           <Text style={styles.subtitle}>
             ready for more DIY{'\n'}

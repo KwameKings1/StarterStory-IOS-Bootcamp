@@ -6,9 +6,9 @@ import {
   StyleSheet,
   ScrollView,
   SafeAreaView,
-  Image,
   Platform,
 } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -38,11 +38,7 @@ export default function Settings() {
         {/* Account header */}
         <View style={styles.accountHeader}>
           <TouchableOpacity onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
-            <Image
-              source={require('../../assets/images/icon.png')}
-              style={styles.accountIcon}
-              resizeMode="contain"
-            />
+            <AppIcon style={styles.accountIcon} />
           </TouchableOpacity>
           <Text style={styles.sectionSubtitle}>Manage your account and preferences</Text>
         </View>

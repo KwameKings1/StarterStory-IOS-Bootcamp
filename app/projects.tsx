@@ -6,8 +6,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
-  Image,
 } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 import { useRouter } from 'expo-router';
 import { useAtom } from 'jotai';
 import { archivedSessionsAtom, Session } from '@/lib/atoms';
@@ -29,11 +29,7 @@ export default function ProjectsScreen() {
 
       <View style={styles.accountHeader}>
         <TouchableOpacity onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
-          <Image
-            source={require('../assets/images/icon.png')}
-            style={styles.accountIcon}
-            resizeMode="contain"
-          />
+          <AppIcon style={styles.accountIcon} />
         </TouchableOpacity>
         <Text style={styles.sectionSubtitle}>Your archived repair entries</Text>
       </View>

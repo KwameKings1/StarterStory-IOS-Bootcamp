@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 import { Ionicons } from '@expo/vector-icons';
 
 const nextPath = `/personalization`;
@@ -14,12 +15,12 @@ export default function Onboarding3() {
       </TouchableOpacity>
       <View style={styles.container}>
         <View style={styles.topSpacer} />
-        <Image source={require('../assets/images/icon.png')} style={styles.logo} resizeMode="contain" />
+        <AppIcon style={styles.logo} />
         <View style={styles.middle}>
           <Text style={styles.headline}>
             Just take a{'\n'}
             deep breath, ask{'\n'}
-            Home Boafo,{'\n'}
+            MyHomey,{'\n'}
             and you’ll get the{'\n'}
             best home repair{'\n'}
             solution fast

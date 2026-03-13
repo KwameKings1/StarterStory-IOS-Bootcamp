@@ -5,7 +5,9 @@ import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { AppIcon } from '@/components/AppIcon';
 import React, { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
 
@@ -46,6 +48,10 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* Preload app icon into expo-image cache so it appears immediately on every screen */}
+      <View style={styles.iconPreload} pointerEvents="none">
+        <AppIcon style={styles.iconPreloadImage} />
+      </View>
       <ThemeProvider value={DefaultTheme}>
         <Stack
           screenOptions={{ headerShown: false, gestureEnabled: false }}
@@ -84,3 +90,21 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  iconPreload: {
+    position: 'absolute',
+    left: -9999,
+    top: 0,
+    width: 72,
+    height: 72,
+    overflow: 'hidden',
+    opacity: 0,
+    zIndex: -1,
+  },
+  iconPreloadImage: {
+    width: 72,
+    height: 72,
+    borderRadius: 18,
+  },
+});

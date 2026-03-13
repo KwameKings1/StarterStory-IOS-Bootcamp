@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function Personalization() {
@@ -46,10 +47,7 @@ export default function Personalization() {
       <View style={styles.spacer} />
       <View style={styles.spacer} />
       <View style={styles.logoWrap}>
-        <Image
-          source={require('../assets/images/icon.png')}
-          style={styles.logo}
-        />
+        <AppIcon style={styles.logo} />
       </View>
       <Text style={styles.title}>Let's personalize</Text>
       <Text style={styles.subtitle}>your account</Text>

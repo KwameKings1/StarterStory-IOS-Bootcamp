@@ -13,6 +13,7 @@ import {
   Alert,
   Share,
 } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { sessionsAtom, sessionsByUserAtom, currentUserIdAtom, pendingImageUriAtom, archivedSessionsByUserAtom, Session } from '@/lib/atoms';
@@ -167,11 +168,7 @@ export default function HomeScreen() {
         <View style={styles.container}>
         {/* Header: logo + settings */}
         <View style={styles.header}>
-          <Image
-            source={require('../../assets/images/icon.png')}
-            style={styles.logo}
-            resizeMode="contain"
-          />
+          <AppIcon style={styles.logo} />
           <TouchableOpacity
             onPress={() => router.push('/(tabs)/settings')}
             hitSlop={12}

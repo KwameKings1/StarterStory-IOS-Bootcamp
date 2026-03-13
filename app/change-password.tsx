@@ -10,8 +10,8 @@ import {
   Platform,
   Alert,
   ActivityIndicator,
-  Image,
 } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '@/lib/supabase';
@@ -70,11 +70,7 @@ export default function ChangePassword() {
         <View style={styles.content}>
           <View style={styles.accountHeader}>
             <TouchableOpacity onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
-              <Image
-                source={require('../assets/images/icon.png')}
-                style={styles.accountIcon}
-                resizeMode="contain"
-              />
+              <AppIcon style={styles.accountIcon} />
             </TouchableOpacity>
             <Text style={styles.sectionSubtitle}>Set a new password</Text>
           </View>

@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AppIcon } from '@/components/AppIcon';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function Personalization2() {
@@ -55,13 +56,10 @@ export default function Personalization2() {
       <View style={styles.spacer} />
       <View style={styles.spacer} />
       <View style={styles.logoWrap}>
-        <Image
-          source={require('../assets/images/icon.png')}
-          style={styles.logo}
-        />
+        <AppIcon style={styles.logo} />
       </View>
       <Text style={styles.title}>A few more details</Text>
-      <Text style={styles.subtitle}>to tailor Home Boafo for you</Text>
+      <Text style={styles.subtitle}>to tailor MyHomey for you</Text>
 
       <Text style={styles.question}>Which matters more to you?<Text style={styles.required}>*</Text></Text>
       {choices5.map(choice => (
