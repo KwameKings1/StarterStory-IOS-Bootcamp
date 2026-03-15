@@ -15,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import { AppIcon } from '@/components/AppIcon';
+import { Ionicons } from '@expo/vector-icons';
 
 const PRIVACY_POLICY_URL = 'https://spangled-soybean-796.notion.site/MyHomey-Privacy-Policy-31a65221a29180d2965decbfaa3695e0';
 const TERMS_OF_SERVICE_URL = 'https://spangled-soybean-796.notion.site/MyHomey-Terms-of-Service-31a65221a29180f8891deff30366ae22';
@@ -28,6 +29,8 @@ export default function SignUp() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [loading, setLoading] = useState(false);
+  const [hidePassword, setHidePassword] = useState(true);
+  const [hideConfirm, setHideConfirm] = useState(true);
 
   useEffect(() => {
     const showSub = Keyboard.addListener(
@@ -77,7 +80,7 @@ export default function SignUp() {
 
           <Text style={styles.label}>Email<Text style={styles.required}>*</Text></Text>
           <TextInput
-            style={styles.input}
+            style={styles.inputStandalone}
             placeholder="example@email.com"
             placeholderTextColor="#bbb"
             keyboardType="email-address"
@@ -87,22 +90,33 @@ export default function SignUp() {
           />
 
           <Text style={styles.label}>Password<Text style={styles.required}>*</Text></Text>
-          <TextInput
-            style={styles.input}
-            placeholder="enter a secure password"
-            placeholderTextColor="#bbb"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="confirm your password"
-            placeholderTextColor="#bbb"
-            secureTextEntry
-            value={confirm}
-            onChangeText={setConfirm}
-          />
+          <View style={styles.inputWrap}>
+            <TextInput
+              style={styles.input}
+              placeholder="enter a secure password"
+              placeholderTextColor="#bbb"
+              secureTextEntry={hidePassword}
+              value={password}
+              onChangeText={setPassword}
+            />
+            <TouchableOpacity onPress={() => setHidePassword(!hidePassword)} style={styles.eye}>
+              <Ionicons name={hidePassword ? 'eye-off-outline' : 'eye-outline'} size={22} color="#666" />
+            </TouchableOpacity>
+          </View>
+          <Text style={styles.label}>Confirm password<Text style={styles.required}>*</Text></Text>
+          <View style={styles.inputWrap}>
+            <TextInput
+              style={styles.input}
+              placeholder="confirm your password"
+              placeholderTextColor="#bbb"
+              secureTextEntry={hideConfirm}
+              value={confirm}
+              onChangeText={setConfirm}
+            />
+            <TouchableOpacity onPress={() => setHideConfirm(!hideConfirm)} style={styles.eye}>
+              <Ionicons name={hideConfirm ? 'eye-off-outline' : 'eye-outline'} size={22} color="#666" />
+            </TouchableOpacity>
+          </View>
 
           <TouchableOpacity
             style={styles.button}
@@ -150,7 +164,24 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 18, color: '#111', textAlign: 'center', marginBottom: 28, fontWeight: '400', lineHeight: 24 },
   label: { fontSize: 16, fontWeight: '700', alignSelf: 'flex-start', marginBottom: 8, color: '#111', width: '100%' },
   required: { color: 'red', fontSize: 16 },
+  inputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f3f3f3',
+    borderRadius: 12,
+    marginBottom: 18,
+    paddingHorizontal: 14,
+    width: '100%',
+  },
   input: {
+    flex: 1,
+    paddingVertical: 14,
+    paddingRight: 8,
+    fontSize: 16,
+    color: '#222',
+  },
+  eye: { padding: 8 },
+  inputStandalone: {
     backgroundColor: '#f3f3f3',
     borderRadius: 12,
     padding: 14,

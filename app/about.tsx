@@ -66,7 +66,7 @@ export default function About() {
         <Text style={styles.sectionTitle}>Release notes</Text>
         <View style={[styles.notesCard, listItemShadow]}>
           <Text style={styles.notesText}>
-            Version 1.0.0 — Initial release. MyHomey helps you with step-by-step home repair solutions.
+            Version 1.0.0 — Initial release. MyHomey helps you with step-by-step DIY home repair solutions.
           </Text>
         </View>
 

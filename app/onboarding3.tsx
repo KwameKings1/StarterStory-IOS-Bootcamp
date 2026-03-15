@@ -18,12 +18,12 @@ export default function Onboarding3() {
         <AppIcon style={styles.logo} />
         <View style={styles.middle}>
           <Text style={styles.headline}>
-            Just take a{'\n'}
-            deep breath, ask{'\n'}
-            MyHomey,{'\n'}
-            and you’ll get the{'\n'}
-            best home repair{'\n'}
-            solution fast
+            Just ask{'\n'}
+            MyHomey{'\n'}
+            and you’ll get{'\n'}
+            the best home{'\n'}
+            repair solution{'\n'}
+            FAST{'\n'}
           </Text>
         </View>
         <TouchableOpacity style={styles.button} onPress={() => router.push(nextPath)} activeOpacity={0.85}>
@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   topSpacer: { height: 12 },
   bottomSpacer: { height: 28 },
   logo: { width: 72, height: 72, marginBottom: 20, borderRadius: 18, resizeMode: 'contain', backgroundColor: 'transparent', overflow: 'hidden' },
-  headline: { fontSize: 36, lineHeight: 46, fontWeight: '800', textAlign: 'center', color: '#111' },
+  headline: { fontSize: 40, lineHeight: 52, fontWeight: '800', textAlign: 'center', color: '#111' },
   middle: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   flexGrow: { flex: 1 },
   button: { backgroundColor: '#000', paddingVertical: 14, borderRadius: 14, width: '100%', maxWidth: 360 },

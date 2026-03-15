@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { Image, Pressable, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-const nextPath = `/onboardingPathos`;
+const nextPath = `/onboarding1`;
 const loginPath = `/login`;
 
 export default function Start() {
@@ -18,8 +18,8 @@ export default function Start() {
         <TouchableOpacity style={styles.button} onPress={() => router.push(nextPath)} activeOpacity={0.85}>
           <Text style={styles.buttonText}>Get Started</Text>
         </TouchableOpacity>
-        <Pressable onPress={() => router.push(loginPath)} hitSlop={10}>
-          <Text style={styles.signInText}>or Sign In here</Text>
+        <Pressable onPress={() => router.push(`${loginPath}?from=welcome`)} hitSlop={10}>
+          <Text style={styles.signInText}>or Sign In Here</Text>
         </Pressable>
         <View style={styles.spacer} />
       </View>

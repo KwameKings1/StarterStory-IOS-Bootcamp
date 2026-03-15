@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
   Alert,
@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 import { AppIcon } from '@/components/AppIcon';
+import { Ionicons } from '@expo/vector-icons';
 
 const PRIVACY_POLICY_URL = 'https://spangled-soybean-796.notion.site/MyHomey-Privacy-Policy-31a65221a29180d2965decbfaa3695e0';
 const TERMS_OF_SERVICE_URL = 'https://spangled-soybean-796.notion.site/MyHomey-Terms-of-Service-31a65221a29180f8891deff30366ae22';
@@ -21,9 +22,12 @@ const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeu
 
 export default function Login() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ from?: string }>();
+  const showBackButton = params.from === 'welcome';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [hidePassword, setHidePassword] = useState(true);
 
   const handleLogin = async () => {
     setLoading(true);
@@ -43,6 +47,16 @@ export default function Login() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        {showBackButton && (
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.replace('/')}
+            activeOpacity={0.8}
+            hitSlop={12}
+          >
+            <Text style={styles.backButtonText}>←</Text>
+          </TouchableOpacity>
+        )}
         <View style={styles.container}>
           <AppIcon style={styles.logo} />
           <Text style={styles.title}>Welcome back</Text>
@@ -53,7 +67,7 @@ export default function Login() {
 
           <Text style={styles.label}>Email<Text style={styles.required}>*</Text></Text>
           <TextInput
-            style={styles.input}
+            style={styles.inputStandalone}
             placeholder="example@email.com"
             placeholderTextColor="#bbb"
             keyboardType="email-address"
@@ -63,14 +77,19 @@ export default function Login() {
           />
 
           <Text style={styles.label}>Password<Text style={styles.required}>*</Text></Text>
-          <TextInput
-            style={styles.input}
-            placeholder="enter a secure password"
-            placeholderTextColor="#bbb"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
+          <View style={styles.inputWrap}>
+            <TextInput
+              style={styles.input}
+              placeholder="enter a secure password"
+              placeholderTextColor="#bbb"
+              secureTextEntry={hidePassword}
+              value={password}
+              onChangeText={setPassword}
+            />
+            <TouchableOpacity onPress={() => setHidePassword(!hidePassword)} style={styles.eye}>
+              <Ionicons name={hidePassword ? 'eye-off-outline' : 'eye-outline'} size={22} color="#666" />
+            </TouchableOpacity>
+          </View>
 
           <TouchableOpacity
             style={styles.button}
@@ -107,6 +126,15 @@ export default function Login() {
 const styles = StyleSheet.create({
   keyboardAvoid: { flex: 1, backgroundColor: '#f7e7ce' },
   scrollContent: { flexGrow: 1, paddingTop: 88, paddingBottom: 24 },
+  backButton: {
+    position: 'absolute',
+    top: 48,
+    left: 24,
+    zIndex: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+  },
+  backButtonText: { fontSize: 17, fontWeight: '600', color: '#111' },
   container: {
     alignItems: 'center',
     paddingHorizontal: 24,
@@ -125,7 +153,24 @@ const styles = StyleSheet.create({
   },
   label: { fontSize: 16, fontWeight: '700', alignSelf: 'flex-start', marginBottom: 8, color: '#111', width: '100%' },
   required: { color: 'red', fontSize: 16 },
+  inputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f3f3f3',
+    borderRadius: 12,
+    marginBottom: 14,
+    paddingHorizontal: 14,
+    width: '100%',
+  },
   input: {
+    flex: 1,
+    paddingVertical: 14,
+    paddingRight: 8,
+    fontSize: 16,
+    color: '#222',
+  },
+  eye: { padding: 8 },
+  inputStandalone: {
     backgroundColor: '#f3f3f3',
     borderRadius: 12,
     padding: 14,

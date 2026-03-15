@@ -18,11 +18,10 @@ export default function Onboarding1() {
           <Text style={styles.headline}>
             Have you just{'\n'}
             come across{'\n'}
-            an annoying{'\n'}
-            problem in{'\n'}
+            a problem in{'\n'}
             your home but{'\n'}
             aren’t sure how{'\n'}
-            to fix it?
+            to fix it yourself?{'\n'}
           </Text>
         </View>
         <TouchableOpacity style={styles.button} onPress={() => router.push('/onboarding2')} activeOpacity={0.85}>
@@ -41,7 +40,7 @@ const styles = StyleSheet.create({
   topSpacer: { height: 12 },
   bottomSpacer: { height: 28 },
   logo: { width: 72, height: 72, marginBottom: 20, borderRadius: 18, resizeMode: 'contain', backgroundColor: 'transparent', overflow: 'hidden' },
-  headline: { fontSize: 36, lineHeight: 46, fontWeight: '800', textAlign: 'center', color: '#111' },
+  headline: { fontSize: 40, lineHeight: 52, fontWeight: '800', textAlign: 'center', color: '#111' },
   middle: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   flexGrow: { flex: 1 },
   button: { backgroundColor: '#000', paddingVertical: 14, borderRadius: 14, width: '100%', maxWidth: 360 },

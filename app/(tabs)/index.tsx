@@ -225,14 +225,14 @@ export default function HomeScreen() {
             maxLength={500}
           />
           <TouchableOpacity style={styles.mediaButton} onPress={handleTakePhoto} hitSlop={8}>
-            <Ionicons name="camera-outline" size={22} color="#fff" />
+            <Ionicons name="camera-outline" size={28} color="#fff" />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.sendButton}
             onPress={handleSubmit}
             activeOpacity={0.8}
           >
-            <Ionicons name="chevron-forward" size={24} color="#fff" />
+            <Ionicons name="chevron-forward" size={30} color="#fff" />
           </TouchableOpacity>
         </View>
       </View>
@@ -300,9 +300,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#000',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    paddingBottom: 24,
+    paddingVertical: 50,
+    paddingHorizontal: 40,
+    paddingBottom: 58,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     gap: 10,
@@ -310,16 +310,16 @@ const styles = StyleSheet.create({
   textInput: {
     flex: 1,
     color: '#fff',
-    fontSize: 16,
-    paddingVertical: 8,
+    fontSize: 28,
+    paddingVertical: 22,
     paddingHorizontal: 0,
-    maxHeight: 80,
+    maxHeight: 200,
   },
-  mediaButton: { padding: 6 },
+  mediaButton: { padding: 8 },
   sendButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     borderWidth: 2,
     borderColor: 'rgba(255,255,255,0.6)',
     alignItems: 'center',

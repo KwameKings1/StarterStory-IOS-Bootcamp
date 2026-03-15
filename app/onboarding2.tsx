@@ -16,12 +16,12 @@ export default function Onboarding2() {
         <AppIcon style={styles.logo} />
         <View style={styles.middle}>
           <Text style={styles.headline}>
-            Don’t want to be{'\n'}
-            like other people{'\n'}
-            and waste time{'\n'}
+            Don’t want to{'\n'}
+            waste a lot{'\n'} 
+            of time{'\n'}
             searching for{'\n'}
-            the best{'\n'}
-            solution?
+            the best{'\n'} 
+            solution?{'\n'}
           </Text>
         </View>
         <TouchableOpacity style={styles.button} onPress={() => router.push('/onboarding3')} activeOpacity={0.85}>
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   topSpacer: { height: 12 },
   bottomSpacer: { height: 28 },
   logo: { width: 72, height: 72, marginBottom: 20, borderRadius: 18, resizeMode: 'contain', backgroundColor: 'transparent', overflow: 'hidden' },
-  headline: { fontSize: 36, lineHeight: 46, fontWeight: '800', textAlign: 'center', color: '#111' },
+  headline: { fontSize: 40, lineHeight: 52, fontWeight: '800', textAlign: 'center', color: '#111' },
   middle: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   flexGrow: { flex: 1 },
   button: { backgroundColor: '#000', paddingVertical: 14, borderRadius: 14, width: '100%', maxWidth: 360 },
