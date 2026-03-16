@@ -64,7 +64,7 @@ export default function Settings() {
           <TouchableOpacity
             style={[styles.listItem, listItemShadow]}
             activeOpacity={0.7}
-            onPress={() => router.push('/projects')}
+            onPress={() => router.push('/archivedprojects')}
           >
             <Text style={styles.listItemText}>Archived Projects</Text>
             <Ionicons name="chevron-forward" size={20} color="#999" />

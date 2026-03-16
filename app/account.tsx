@@ -42,12 +42,12 @@ export default function Account() {
 
   const handleDeleteAccount = () => {
     Alert.alert(
-      'Delete Account',
+      'Delete account',
       'Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently removed.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Delete Account',
+          text: 'Delete account',
           style: 'destructive',
           onPress: async () => {
             setDeleting(true);
@@ -124,7 +124,7 @@ export default function Account() {
           onPress={handleSignOut}
           activeOpacity={0.8}
         >
-          <Text style={styles.signOutText}>Sign Out</Text>
+          <Text style={styles.signOutText}>Sign out</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -136,7 +136,7 @@ export default function Account() {
           {deleting ? (
             <ActivityIndicator size="small" color="#666" />
           ) : (
-            <Text style={styles.deleteAccountText}>Delete Account</Text>
+            <Text style={styles.deleteAccountText}>Delete account</Text>
           )}
         </TouchableOpacity>
       </ScrollView>
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   },
   listItemText: { fontSize: 16, fontWeight: '600', color: '#111' },
   signOutButton: {
-    backgroundColor: '#b07d7d',
+    backgroundColor: '#000',
     paddingVertical: 16,
     borderRadius: 24,
     width: '100%',
@@ -191,16 +191,14 @@ const styles = StyleSheet.create({
     marginTop: 44,
     marginBottom: 12,
   },
-  signOutText: { color: '#fff', fontSize: 18, fontWeight: '700' },
+  signOutText: { color: '#fff', fontSize: 17, fontWeight: '700' },
   deleteAccountButton: {
-    backgroundColor: '#f0d8d8',
+    backgroundColor: '#e8c4c4',
     paddingVertical: 16,
     borderRadius: 24,
     width: '100%',
     alignItems: 'center',
     marginBottom: 24,
-    borderWidth: 2,
-    borderColor: '#b07d7d',
   },
-  deleteAccountText: { color: '#8b4545', fontSize: 17, fontWeight: '700' },
+  deleteAccountText: { color: '#FF0000', fontSize: 17, fontWeight: '700' },
 });

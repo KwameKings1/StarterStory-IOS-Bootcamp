@@ -88,7 +88,7 @@ export default function HomeProfileScreen() {
           <TouchableOpacity onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
             <AppIcon style={styles.accountIcon} />
           </TouchableOpacity>
-          <Text style={styles.sectionSubtitle}>Your home context shapes the solutions you get</Text>
+          <Text style={styles.sectionSubtitle}>Your home context shapes the DIY solutions you receive</Text>
         </View>
 
         <View style={styles.section}>
@@ -143,7 +143,7 @@ export default function HomeProfileScreen() {
         </View>
 
         <TouchableOpacity style={[styles.saveButton, listItemShadow]} onPress={handleSave} activeOpacity={0.8}>
-          <Text style={styles.saveButtonText}>Save profile</Text>
+          <Text style={styles.saveButtonText}>Save home profile</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

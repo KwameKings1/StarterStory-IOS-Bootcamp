@@ -13,7 +13,7 @@ import { useAtom } from 'jotai';
 import { archivedSessionsAtom, Session } from '@/lib/atoms';
 import { Ionicons } from '@expo/vector-icons';
 
-export default function ProjectsScreen() {
+export default function ArchivedProjectsScreen() {
   const router = useRouter();
   const [archivedSessions] = useAtom(archivedSessionsAtom);
 
@@ -41,7 +41,7 @@ export default function ProjectsScreen() {
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.entryItem}
-            onPress={() => router.push(`/detail?id=${item.id}&archived=1`)}
+            onPress={() => router.push(`/archived-detail?id=${item.id}`)}
             activeOpacity={0.7}
           >
             <View style={styles.entryTextWrap}>

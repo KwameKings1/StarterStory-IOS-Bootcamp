@@ -28,14 +28,14 @@ export default function Detail() {
     ? archivedSessions.find((s: Session) => s.id === id)
     : sessions.find((s: Session) => s.id === id);
 
-  const restoreFromArchive = () => {
+  const restoreFromArchive = async () => {
     if (!session || !userId) return;
-    setSessions((prev) => [...prev, session]);
+    await setSessions((prev) => [...prev, session]);
     setArchivedByUser((prev) => ({
       ...prev,
       [userId]: (prev[userId] ?? []).filter((s) => s.id !== session.id),
     }));
-    router.back();
+    router.replace('/(tabs)');
   };
 
   if (!session) {
@@ -58,7 +58,7 @@ export default function Detail() {
         </View>
       )}
     <ScrollView
-      contentContainerStyle={styles.scrollContent}
+      contentContainerStyle={[styles.scrollContent, archived === '1' && styles.scrollContentArchived]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.topBlock}>
@@ -85,14 +85,16 @@ export default function Detail() {
       </View>
 
       {archived === '1' && (
-        <TouchableOpacity style={styles.restoreButton} onPress={restoreFromArchive} activeOpacity={0.8}>
-          <Text style={styles.restoreButtonText}>Restore to entries</Text>
+        <TouchableOpacity style={styles.button} onPress={restoreFromArchive} activeOpacity={0.8}>
+          <Text style={styles.buttonText}>Restore to Previous Entries</Text>
         </TouchableOpacity>
       )}
 
-      <TouchableOpacity style={styles.button} onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
-        <Text style={styles.buttonText}>Got another problem?</Text>
-      </TouchableOpacity>
+      {archived !== '1' && (
+        <TouchableOpacity style={styles.button} onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
+          <Text style={styles.buttonText}>Got another problem?</Text>
+        </TouchableOpacity>
+      )}
     </ScrollView>
     </SafeAreaView>
   );
@@ -117,11 +119,14 @@ const styles = StyleSheet.create({
   container: { padding: 24, paddingBottom: 40 },
   scrollContent: {
     flexGrow: 1,
-    paddingTop: 100,
+    paddingTop: 56,
     paddingHorizontal: 24,
     paddingBottom: 40,
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  scrollContentArchived: {
+    paddingTop: 24,
   },
   topBlock: { width: '100%', alignItems: 'center' },
   error: { textAlign: 'center', marginTop: 32, color: 'red' },
@@ -170,18 +175,6 @@ const styles = StyleSheet.create({
   },
   stepText: { flex: 1, fontSize: 15, color: '#111', lineHeight: 22 },
   placeholderText: { fontSize: 15, color: '#666', lineHeight: 22 },
-  restoreButton: {
-    width: '100%',
-    backgroundColor: 'transparent',
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 999,
-    alignItems: 'center',
-    marginTop: 8,
-    borderWidth: 2,
-    borderColor: '#000',
-  },
-  restoreButtonText: { color: '#000', fontSize: 16, fontWeight: '600' },
   button: {
     width: '100%',
     backgroundColor: '#000',

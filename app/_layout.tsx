@@ -61,7 +61,8 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="account" />
             <Stack.Screen name="change-password" />
-            <Stack.Screen name="projects" />
+            <Stack.Screen name="archivedprojects" />
+            <Stack.Screen name="archived-detail" />
             <Stack.Screen name="homeprofile" />
             <Stack.Screen name="legalandsupport" />
             <Stack.Screen name="about" />

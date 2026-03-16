@@ -9,12 +9,16 @@ import {
   Platform,
   Share,
   Alert,
+  Image,
 } from 'react-native';
 import { AppIcon } from '@/components/AppIcon';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import * as Sharing from 'expo-sharing';
 
 const APP_VERSION = '1.0.0';
+const APP_ICON = require('../assets/images/icon.png');
+const SHARE_MESSAGE = 'Check out MyHomey — your DIY companion for home repairs!';
 
 const listItemShadow = Platform.select({
   ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 4 },
@@ -26,13 +30,31 @@ export default function About() {
 
   const handleShare = async () => {
     try {
-      await Share.share({
-        message: 'Check out MyHomey — your DIY companion for home repairs!',
-        title: 'MyHomey',
-      });
+      const resolved = Image.resolveAssetSource(APP_ICON);
+      const iconUri = resolved?.uri;
+      const isLocalUri = iconUri && !iconUri.startsWith('http://') && !iconUri.startsWith('https://');
+      const canShare = Platform.OS !== 'web' && (await Sharing.isAvailableAsync());
+      if (canShare && isLocalUri && iconUri) {
+        await Sharing.shareAsync(iconUri, {
+          mimeType: 'image/png',
+          dialogTitle: SHARE_MESSAGE,
+        });
+      } else {
+        await Share.share({
+          message: SHARE_MESSAGE,
+          title: 'MyHomey',
+        });
+      }
     } catch (err) {
       if ((err as Error).message !== 'User did not share') {
-        Alert.alert('Error', 'Could not open share sheet.');
+        try {
+          await Share.share({
+            message: SHARE_MESSAGE,
+            title: 'MyHomey',
+          });
+        } catch (fallbackErr) {
+          Alert.alert('Error', 'Could not open share sheet.');
+        }
       }
     }
   };
