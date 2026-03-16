@@ -76,7 +76,7 @@ export default function SignUp() {
         <View style={styles.container}>
           <AppIcon style={styles.logo} />
           <Text style={styles.title}>Sign up</Text>
-          <Text style={styles.subtitle}>Your DIY companion for{'\n'}home repairs</Text>
+          <Text style={styles.subtitle}>Your companion for DIY home repairs</Text>
 
           <Text style={styles.label}>Email<Text style={styles.required}>*</Text></Text>
           <TextInput

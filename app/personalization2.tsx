@@ -58,7 +58,7 @@ export default function Personalization2() {
       <View style={styles.logoWrap}>
         <AppIcon style={styles.logo} />
       </View>
-      <Text style={styles.title}>One more detail</Text>
+      <Text style={styles.title}>One more question</Text>
       <Text style={styles.subtitle}>to tailor MyHomey for you</Text>
 
       <Text style={styles.question}>Which matters more to you?<Text style={styles.required}>*</Text></Text>

@@ -61,8 +61,7 @@ export default function Login() {
           <AppIcon style={styles.logo} />
           <Text style={styles.title}>Welcome back</Text>
           <Text style={styles.subtitle}>
-            ready for more DIY{'\n'}
-            home repair solutions?
+            ready for more DIY home repairs?{'\n'}
           </Text>
 
           <Text style={styles.label}>Email<Text style={styles.required}>*</Text></Text>
