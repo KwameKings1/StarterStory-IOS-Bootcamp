@@ -195,7 +195,14 @@ export default function HomeScreen() {
                   <Text style={styles.entryDate}>{item.date}</Text>
                   <Text style={styles.entryTitle}>{item.title}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={20} color="#999" />
+                <View style={styles.entryRight}>
+                  {item.image ? (
+                    <View style={styles.photoIndicator}>
+                      <Ionicons name="image" size={16} color="#666" />
+                    </View>
+                  ) : null}
+                  <Ionicons name="chevron-forward" size={20} color="#999" />
+                </View>
               </TouchableOpacity>
             </Swipeable>
           )}
@@ -279,6 +286,15 @@ const styles = StyleSheet.create({
   entryTextWrap: { flex: 1 },
   entryDate: { fontSize: 13, color: '#666', marginBottom: 2 },
   entryTitle: { fontSize: 16, fontWeight: '600', color: '#111' },
+  entryRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  photoIndicator: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(0,0,0,0.06)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   emptyText: { textAlign: 'center', marginTop: 24, color: '#999', fontSize: 15 },
   actionsRow: { flexDirection: 'row', alignItems: 'stretch', marginBottom: 10 },
   actionBtn: {

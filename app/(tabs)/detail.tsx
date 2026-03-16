@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Platform, SafeAreaView } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Platform, SafeAreaView, Image } from 'react-native';
 import { AppIcon } from '@/components/AppIcon';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAtom, useSetAtom, useAtomValue } from 'jotai';
@@ -68,6 +68,13 @@ export default function Detail() {
           </TouchableOpacity>
           <Text style={styles.title}>{session.title || 'Solution Name'}</Text>
         </View>
+
+        {session.image ? (
+          <View style={[styles.card, cardShadow, styles.photoCard]}>
+            <Text style={styles.cardTitle}>Your photo</Text>
+            <Image source={{ uri: session.image }} style={styles.savedPhoto} resizeMode="cover" />
+          </View>
+        ) : null}
 
         <View style={[styles.card, cardShadow]}>
           <Text style={styles.cardTitle}>Step by Step Instructions</Text>
@@ -149,6 +156,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 20,
     marginBottom: 20,
+  },
+  photoCard: { overflow: 'hidden' },
+  savedPhoto: {
+    width: '100%',
+    height: 220,
+    borderRadius: 8,
   },
   cardTitle: {
     fontSize: 17,

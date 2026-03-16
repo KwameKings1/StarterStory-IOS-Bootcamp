@@ -14,13 +14,17 @@ import { readAsStringAsync } from 'expo-file-system/legacy';
 import { parseEdgeFunctionResponse, type OpenAICompletionResponse } from '@/lib/parseEdgeFunctionResponse';
 import { supabase, OPENAI_COMPLETION_EDGE_FUNCTION } from '@/lib/supabase';
 
-function buildSessionFromCompletion(parsed: OpenAICompletionResponse, prompt: string): Session {
+/** When user sends only a photo, index uses this prompt; we must wait for imageUri before calling the API. */
+const PHOTO_ONLY_PROMPT = 'I have a home repair problem (see attached photo).';
+
+function buildSessionFromCompletion(parsed: OpenAICompletionResponse, prompt: string, image?: string): Session {
   const now = new Date();
   const dateStr = `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}/${String(now.getFullYear()).slice(-2)}`;
   return {
     id: `session_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
     date: dateStr,
     title: parsed.name_of_solution || 'Solution',
+    image,
     summary: prompt,
     facts: Array.isArray(parsed.step_by_step_instructions) ? parsed.step_by_step_instructions : [],
     furtherImpact: Array.isArray(parsed.recommendations)
@@ -53,6 +57,9 @@ export default function LoadingScreen() {
     (async () => {
       try {
         if (!prompt) throw new Error('No prompt provided');
+        // If this is a photo-only submission, wait for imageUri to be set before calling the API
+        // so we don't request a generic solution first (setPendingImageUri is async and may not be visible yet).
+        if (prompt === PHOTO_ONLY_PROMPT && !imageUri) return;
         const body: { prompt: string; imageUri?: string; imageBase64?: string; homeProfile?: string } = { prompt };
         if (personalization && (personalization.q3?.length || personalization.q4?.length || personalization.q5?.length)) {
           const parts: string[] = [];
@@ -61,18 +68,21 @@ export default function LoadingScreen() {
           if (personalization.q5?.length) parts.push(`Priorities: ${personalization.q5.join(', ')}`);
           if (parts.length) body.homeProfile = parts.join('. ');
         }
+        let savedImage: string | undefined;
         if (imageUri) {
           const isLocal = imageUri.startsWith('file://') || !imageUri.startsWith('http');
           if (isLocal) {
             try {
               const base64 = await readAsStringAsync(imageUri, { encoding: 'base64' });
               body.imageBase64 = base64;
+              savedImage = `data:image/jpeg;base64,${base64}`;
             } catch {
-              // If read fails (e.g. web or URI not readable), send as imageUri for URL-based flow
               body.imageUri = imageUri;
+              savedImage = imageUri;
             }
           } else {
             body.imageUri = imageUri;
+            savedImage = imageUri;
           }
           setImageUri(null);
         }
@@ -103,7 +113,7 @@ export default function LoadingScreen() {
           throw new Error('Invalid response from server');
         }
         const parsed = parseEdgeFunctionResponse(raw);
-        const session = buildSessionFromCompletion(parsed, prompt);
+        const session = buildSessionFromCompletion(parsed, prompt, savedImage);
         setSessions(async (prevOrPromise) => {
           const prev = await prevOrPromise;
           return [session, ...(Array.isArray(prev) ? prev : [])];
