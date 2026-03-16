@@ -26,6 +26,43 @@ import { Swipeable } from 'react-native-gesture-handler';
 
 const SESSIONS_STORAGE_KEY = 'sessions_by_user';
 
+const OUT_OF_SCOPE_TITLE = 'Not a home repair question';
+const OUT_OF_SCOPE_MESSAGE =
+  'MyHomey only helps with do-it-yourself (DIY) problems around the house. Please ask about something you can fix at home (e.g. leaks, squeaky doors, broken fixtures, painting, simple repairs).';
+
+/** Words that suggest the question is about home/repair/DIY (if present, we allow through). */
+const HOME_REPAIR_KEYWORDS = [
+  'fix', 'repair', 'leak', 'leaky', 'broken', 'door', 'window', 'pipe', 'paint', 'wall', 'ceiling', 'floor',
+  'light', 'faucet', 'toilet', 'sink', 'drain', 'clog', 'heating', 'cooling', 'filter', 'lock', 'hinge',
+  'squeak', 'roof', 'gutter', 'fence', 'appliance', 'cabinet', 'tile', 'grout', 'crack', 'hole', 'squeaky',
+  'dripping', 'loose', 'stuck', 'wire', 'fuse', 'bulb', 'switch', 'outlet', 'plug', 'home', 'house', 'room',
+  'basement', 'attic', 'garage', 'patio', 'deck', 'furnace', 'ac', 'hvac', 'water heater', 'drywall', 'insulation',
+];
+
+/** Patterns that indicate the question is not about home repair (math, trivia, etc.). */
+const OFF_TOPIC_PATTERNS: RegExp[] = [
+  /\d+\s*[\+\-\*\/x×]\s*\d+/,                    // math: 1+1, 2 - 3
+  /\bcalculate\b/i,
+  /\bsolve\s+(for|equation)\b/i,
+  /\bcapital\s+of\b/i,
+  /\bwho\s+is\b/i,
+  /\bdefine\s+/i,
+  /\bpopulation\s+of\b/i,
+  /\bhow\s+many\s+countries\b/i,
+  /\bwho\s+wrote\b/i,
+  /\bwhat\s+is\s+the\s+meaning\s+of\b/i,
+  /\bconvert\s+\d+\s*(to|into)/i,
+  /\b(\d+)\s*[+\-*\/]\s*(\d+)\s*=/i,             // 1+1=
+];
+
+function isPromptOutOfScope(prompt: string): boolean {
+  const lower = prompt.toLowerCase().trim();
+  if (lower.length < 3) return true;
+  const hasRepairKeyword = HOME_REPAIR_KEYWORDS.some((k) => lower.includes(k));
+  if (hasRepairKeyword) return false;
+  return OFF_TOPIC_PATTERNS.some((re) => re.test(prompt));
+}
+
 export default function HomeScreen() {
   const router = useRouter();
   const [sessions] = useAtom(sessionsAtom);
@@ -82,6 +119,10 @@ export default function HomeScreen() {
     const text = input.trim();
     if (!text && !photoUri) return;
     const prompt = text || "I have a home repair problem (see attached photo).";
+    if (text && isPromptOutOfScope(text)) {
+      Alert.alert(OUT_OF_SCOPE_TITLE, OUT_OF_SCOPE_MESSAGE);
+      return;
+    }
     if (photoUri) {
       setPendingImageUri(photoUri);
       setPhotoUri(null);

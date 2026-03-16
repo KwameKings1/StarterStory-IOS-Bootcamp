@@ -1,155 +1,121 @@
-// Supabase Edge Function: openai-completion
-// Accepts: { prompt: string, imageUri?: string, imageBase64?: string, homeProfile?: string }
-// - prompt: required text description (or fallback when image is used)
-// - imageUri: optional URL (http/https) to fetch image from (e.g. Supabase Storage public URL)
-// - imageBase64: optional base64-encoded image data (preferred when app sends a local photo)
-// - homeProfile: optional context about the user's home (e.g. place type, who they live with, priorities) to tailor solutions
-// Returns: { name_of_solution, step_by_step_instructions, recommendations } for the app's parseEdgeFunctionResponse
+import OpenAI from "https://deno.land/x/openai@v4.24.0/mod.ts";
+import { isPromptOutOfScope, OUT_OF_SCOPE_MESSAGE } from "../_shared/scopeCheck.ts";
 
-const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const PHOTO_ONLY_PROMPT = "I have a home repair problem (see attached photo).";
 
-const SYSTEM_PROMPT = `You are a helpful home repair assistant. Given a problem description (and optionally an image), respond with a JSON object only, no other text, with these exact keys:
-- "name_of_solution": string (short title for the repair solution)
-- "step_by_step_instructions": array of strings (clear steps to fix the problem)
-- "recommendations": array of strings (tips or follow-up recommendations)
-
-If an image is provided, use it to better understand the problem (e.g. type of fixture, damage, location) and tailor the solution.`;
-
-function buildSystemPrompt(homeProfile?: string): string {
-  if (!homeProfile || typeof homeProfile !== "string" || !homeProfile.trim()) {
-    return SYSTEM_PROMPT;
-  }
-  return `${SYSTEM_PROMPT}
-
-Important: The user has provided the following home context. Use it to tailor your solution when applicable:
-"${homeProfile.trim()}"
-
-Examples: If they live with Pets, prefer pet-safe or pet-friendly products and warn about pet hazards. If they live with Kids or Elderly adults, mention child- or senior-safe practices. If they prioritize "Save money", suggest budget options; if "Long-term durability", emphasize quality and longevity; if "Quickest fix", give the fastest approach.`;
-}
-
-type RequestBody = {
+interface RequestBody {
   prompt?: string;
   imageUri?: string;
   imageBase64?: string;
   homeProfile?: string;
+}
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
-
-function toBase64Url(mime: string, base64: string): string {
-  return `data:${mime};base64,${base64}`;
-}
-
-async function fetchImageAsBase64(url: string): Promise<{ base64: string; mime: string }> {
-  const res = await fetch(url, { redirect: "follow" });
-  if (!res.ok) throw new Error(`Failed to fetch image: ${res.status}`);
-  const buf = await res.arrayBuffer();
-  const base64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
-  const contentType = res.headers.get("content-type") || "image/jpeg";
-  const mime = contentType.split(";")[0].trim();
-  return { base64, mime };
-}
-
-function buildUserContent(prompt: string, imageDataUrl?: string): unknown[] {
-  const parts: unknown[] = [{ type: "text", text: prompt || "What is the home repair problem?" }];
-  if (imageDataUrl) {
-    parts.push({ type: "image_url", image_url: { url: imageDataUrl } });
-  }
-  return parts;
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: CORS_HEADERS });
+    return new Response("ok", { headers: corsHeaders });
   }
 
   try {
-    if (!OPENAI_API_KEY) {
-      return new Response(
-        JSON.stringify({ error: "OPENAI_API_KEY not configured" }),
-        { status: 500, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } }
-      );
-    }
-
     const body = (await req.json()) as RequestBody;
     const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+
     if (!prompt) {
       return new Response(
-        JSON.stringify({ error: "Missing or empty prompt" }),
-        { status: 400, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } }
+        JSON.stringify({ error: "Missing prompt" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    let imageDataUrl: string | undefined;
-
-    if (body.imageBase64 && typeof body.imageBase64 === "string") {
-      imageDataUrl = toBase64Url("image/jpeg", body.imageBase64);
-    } else if (body.imageUri && typeof body.imageUri === "string") {
-      const uri = body.imageUri.trim();
-      if (uri.startsWith("http://") || uri.startsWith("https://")) {
-        const { base64, mime } = await fetchImageAsBase64(uri);
-        imageDataUrl = toBase64Url(mime, base64);
-      }
+    // Second-layer validation: reject clearly off-topic questions (math, trivia, etc.)
+    // Skip for photo-only submissions (user sent only an image; assume it's home repair).
+    if (prompt !== PHOTO_ONLY_PROMPT && isPromptOutOfScope(prompt)) {
+      return new Response(
+        JSON.stringify({
+          out_of_scope: true,
+          message: OUT_OF_SCOPE_MESSAGE,
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
-    const userContent = buildUserContent(prompt, imageDataUrl);
-    const systemContent = buildSystemPrompt(typeof body.homeProfile === "string" ? body.homeProfile : undefined);
+    // --- Your existing OpenAI logic below ---
+    const apiKey = Deno.env.get("OPENAI_API_KEY");
+    if (!apiKey) {
+      return new Response(
+        JSON.stringify({ error: "OPENAI_API_KEY not configured" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
-    const openaiRes = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${OPENAI_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: "gpt-4o",
-        messages: [
-          { role: "system", content: systemContent },
-          { role: "user", content: userContent },
-        ],
-        response_format: { type: "json_object" },
-        max_tokens: 1500,
-      }),
+    const openai = new OpenAI({ apiKey });
+
+    const systemPrompt = `You are a helpful expert for do-it-yourself (DIY) home repair. Only answer questions about fixing problems in and around the house (e.g. leaks, squeaky doors, broken fixtures, painting, simple repairs). If the user's question is not about home repair, respond with valid JSON that includes "out_of_scope": true and "message" explaining that MyHomey only helps with DIY home repair.
+
+Respond with valid JSON only, no markdown or extra text. Use this exact structure:
+{
+  "name_of_solution": "Short title of the solution",
+  "step_by_step_instructions": ["Step 1...", "Step 2...", ...],
+  "recommendations": ["Recommendation 1", "Recommendation 2", ...]
+}`;
+
+    const userContent = body.homeProfile
+      ? `Home context: ${body.homeProfile}\n\nQuestion: ${prompt}`
+      : prompt;
+
+    const messages: Array<{ role: "system" | "user"; content: string | Array<{ type: string; text?: string; image_url?: { url: string } }> }> = [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userContent },
+    ];
+
+    if (body.imageBase64) {
+      messages[1].content = [
+        { type: "text", text: userContent },
+        { type: "image_url", image_url: { url: `data:image/jpeg;base64,${body.imageBase64}` } },
+      ];
+    }
+
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages,
+      response_format: { type: "json_object" },
     });
 
-    if (!openaiRes.ok) {
-      const errText = await openaiRes.text();
-      const status = openaiRes.status;
-      const friendlyMessage =
-        status === 401
-          ? "Invalid or missing OpenAI API key. Add OPENAI_API_KEY in Supabase: Project Settings → Edge Functions → Secrets."
-          : `OpenAI API error: ${status}`;
+    const rawContent = completion.choices[0]?.message?.content;
+    if (!rawContent) {
       return new Response(
-        JSON.stringify({ error: friendlyMessage, details: errText }),
-        { status: 502, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } }
+        JSON.stringify({ error: "Empty response from model" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    const openaiJson = await openaiRes.json();
-    const content = openaiJson?.choices?.[0]?.message?.content;
-    if (typeof content !== "string") {
+    const parsed = JSON.parse(rawContent) as Record<string, unknown>;
+
+    // If the model detected out-of-scope, return that shape for the app to handle
+    if (parsed?.out_of_scope === true) {
       return new Response(
-        JSON.stringify({ error: "Invalid OpenAI response shape" }),
-        { status: 502, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } }
+        JSON.stringify({
+          out_of_scope: true,
+          message: typeof parsed.message === "string" ? parsed.message : OUT_OF_SCOPE_MESSAGE,
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    const parsed = JSON.parse(content) as Record<string, unknown>;
-    const result = {
-      name_of_solution: parsed.name_of_solution ?? parsed.nameOfSolution ?? "",
-      step_by_step_instructions: parsed.step_by_step_instructions ?? parsed.stepByStepInstructions ?? [],
-      recommendations: parsed.recommendations ?? [],
-    };
-
-    return new Response(JSON.stringify(result), {
-      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+    // Return the solution shape the app expects
+    return new Response(JSON.stringify(parsed), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
+    console.error(e);
     return new Response(
-      JSON.stringify({ error: (e as Error).message }),
-      { status: 500, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } }
+      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });

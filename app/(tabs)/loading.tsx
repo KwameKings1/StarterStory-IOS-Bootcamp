@@ -112,6 +112,12 @@ export default function LoadingScreen() {
         if (raw === null || raw === undefined) {
           throw new Error('Invalid response from server');
         }
+        if (typeof raw === 'object' && raw !== null && (raw as { out_of_scope?: boolean }).out_of_scope) {
+          const msg = (raw as { message?: string }).message ?? 'This question is not about home repair. MyHomey only helps with DIY problems around the house.';
+          setImageUri(null);
+          Alert.alert('Not a home repair question', msg, [{ text: 'OK', onPress: () => router.replace('/(tabs)') }]);
+          return;
+        }
         const parsed = parseEdgeFunctionResponse(raw);
         const session = buildSessionFromCompletion(parsed, prompt, savedImage);
         setSessions(async (prevOrPromise) => {

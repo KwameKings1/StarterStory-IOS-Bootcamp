@@ -1,38 +1,42 @@
-# Edge Functions
+# MyHomey Edge Functions
 
 ## openai-completion
 
-Accepts `prompt` (required) and optional image input (`imageUri` or `imageBase64`), calls OpenAI (GPT-4o with vision when an image is present), and returns a solution in the format expected by the app.
+This function powers the app’s home-repair solution flow. It includes **second-layer scope validation**: if the user’s prompt is clearly not about home repair (e.g. math, trivia), it returns `{ out_of_scope: true, message: "..." }` so the app can show a friendly message instead of a solution.
 
-### Request body
+### Scope check (second-layer validation)
 
-- **prompt** (string, required): Text description of the home repair problem.
-- **imageUri** (string, optional): Public URL of an image (e.g. Supabase Storage). Only `http://` and `https://` URLs are fetched; local URIs are ignored.
-- **imageBase64** (string, optional): Base64-encoded image data. Used when the app sends a photo taken on device.
+- **Shared module:** `_shared/scopeCheck.ts` — `isPromptOutOfScope(prompt)` and `OUT_OF_SCOPE_MESSAGE`.
+- **In `openai-completion/index.ts`:** After parsing the request body, the function checks the text prompt (photo-only submissions are not checked). If off-topic, it responds with `out_of_scope` and does not call OpenAI.
 
-### Deploy
+### If you already have an openai-completion function
 
-1. Install Supabase CLI and link your project (if not already).
-2. Set the OpenAI API key secret:
-   ```bash
-   supabase secrets set OPENAI_API_KEY=your_openai_api_key
+To add only the scope check to your existing function:
+
+1. Copy `_shared/scopeCheck.ts` into your Supabase project’s `supabase/functions/_shared/scopeCheck.ts`.
+2. In your function, after you parse the request body and have `prompt`:
+   - Import: `import { isPromptOutOfScope, OUT_OF_SCOPE_MESSAGE } from "../_shared/scopeCheck.ts";`
+   - Add this block (use the same `PHOTO_ONLY_PROMPT` constant if your app sends it for photo-only):
+
+   ```ts
+   const PHOTO_ONLY_PROMPT = "I have a home repair problem (see attached photo).";
+   if (prompt !== PHOTO_ONLY_PROMPT && isPromptOutOfScope(prompt)) {
+     return new Response(
+       JSON.stringify({ out_of_scope: true, message: OUT_OF_SCOPE_MESSAGE }),
+       { status: 200, headers: { "Content-Type": "application/json" } }
+     );
+   }
    ```
-3. Deploy the function:
-   ```bash
-   supabase functions deploy openai-completion
-   ```
 
-### Local development
+3. Deploy: `supabase functions deploy openai-completion`.
+
+### Deploying this function as-is
+
+From the project root (where `supabase` folder lives):
 
 ```bash
-supabase functions serve openai-completion
+supabase functions deploy openai-completion
+supabase secrets set OPENAI_API_KEY=your-openai-key
 ```
 
-Set `OPENAI_API_KEY` in `.env.local` or via `supabase secrets set` for local serve.
-
-### Troubleshooting "Edge Function returned a non-2xx status code"
-
-1. **Deploy the function** – If you haven’t deployed yet: `supabase functions deploy openai-completion`
-2. **Set the OpenAI API key** – In Supabase: Project Settings → Edge Functions → Secrets, add `OPENAI_API_KEY`. Or: `supabase secrets set OPENAI_API_KEY=sk-your-key`
-3. **Same project** – Ensure the app’s `EXPO_PUBLIC_SUPABASE_URL` points to the project where the function is deployed.
-4. **Logs** – Edge Functions → openai-completion → Logs in the dashboard for 500/502 or "OPENAI_API_KEY not configured".
+Ensure your app’s env has `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` set.
