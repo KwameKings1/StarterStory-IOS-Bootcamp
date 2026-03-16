@@ -43,7 +43,6 @@ export default function TabLayout() {
       setCurrentUserId(session?.user?.id ?? null);
     });
     return () => {
-      setCurrentUserId(null);
       listener?.subscription.unsubscribe();
     };
   }, [setCurrentUserId, setArchivedByUser]);

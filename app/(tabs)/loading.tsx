@@ -61,9 +61,9 @@ export default function LoadingScreen() {
         // so we don't request a generic solution first (setPendingImageUri is async and may not be visible yet).
         if (prompt === PHOTO_ONLY_PROMPT && !imageUri) return;
         const body: { prompt: string; imageUri?: string; imageBase64?: string; homeProfile?: string } = { prompt };
-        if (personalization && (personalization.q3?.length || personalization.q4?.length || personalization.q5?.length)) {
+        if (personalization && (personalization.q3 || personalization.q4?.length || personalization.q5?.length)) {
           const parts: string[] = [];
-          if (personalization.q3?.length) parts.push(`Place type(s): ${personalization.q3.join(', ')}`);
+          if (personalization.q3) parts.push(`Place type: ${personalization.q3}`);
           if (personalization.q4?.length) parts.push(`Lives with: ${personalization.q4.join(', ')}`);
           if (personalization.q5?.length) parts.push(`Priorities: ${personalization.q5.join(', ')}`);
           if (parts.length) body.homeProfile = parts.join('. ');

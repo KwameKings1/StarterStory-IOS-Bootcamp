@@ -30,16 +30,7 @@ const OUT_OF_SCOPE_TITLE = 'Not a home repair question';
 const OUT_OF_SCOPE_MESSAGE =
   'MyHomey only helps with do-it-yourself (DIY) problems around the house. Please ask about something you can fix at home (e.g. leaks, squeaky doors, broken fixtures, painting, simple repairs).';
 
-/** Words that suggest the question is about home/repair/DIY (if present, we allow through). */
-const HOME_REPAIR_KEYWORDS = [
-  'fix', 'repair', 'leak', 'leaky', 'broken', 'door', 'window', 'pipe', 'paint', 'wall', 'ceiling', 'floor',
-  'light', 'faucet', 'toilet', 'sink', 'drain', 'clog', 'heating', 'cooling', 'filter', 'lock', 'hinge',
-  'squeak', 'roof', 'gutter', 'fence', 'appliance', 'cabinet', 'tile', 'grout', 'crack', 'hole', 'squeaky',
-  'dripping', 'loose', 'stuck', 'wire', 'fuse', 'bulb', 'switch', 'outlet', 'plug', 'home', 'house', 'room',
-  'basement', 'attic', 'garage', 'patio', 'deck', 'furnace', 'ac', 'hvac', 'water heater', 'drywall', 'insulation',
-];
-
-/** Patterns that indicate the question is not about home repair (math, trivia, etc.). */
+/** Only block prompts that are clearly off-topic (math, English trivia). Questions in any language about home repair are allowed. */
 const OFF_TOPIC_PATTERNS: RegExp[] = [
   /\d+\s*[\+\-\*\/x×]\s*\d+/,                    // math: 1+1, 2 - 3
   /\bcalculate\b/i,
@@ -56,10 +47,8 @@ const OFF_TOPIC_PATTERNS: RegExp[] = [
 ];
 
 function isPromptOutOfScope(prompt: string): boolean {
-  const lower = prompt.toLowerCase().trim();
-  if (lower.length < 3) return true;
-  const hasRepairKeyword = HOME_REPAIR_KEYWORDS.some((k) => lower.includes(k));
-  if (hasRepairKeyword) return false;
+  const trimmed = prompt.trim();
+  if (trimmed.length < 3) return true;
   return OFF_TOPIC_PATTERNS.some((re) => re.test(prompt));
 }
 

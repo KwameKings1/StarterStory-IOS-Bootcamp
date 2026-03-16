@@ -36,11 +36,13 @@ export default function PersonalizingScreen() {
   useEffect(() => {
     const toArray = (value?: string | string[]) =>
       Array.isArray(value) ? value : value ? [value] : [];
+    const toSingleString = (value?: string | string[]) =>
+      Array.isArray(value) ? (value[0] ?? '') : (value ?? '');
 
     const answers: PersonalizationAnswers = {
       q1: q1 || '',
       q2: q2 || '',
-      q3: toArray(q3),
+      q3: toSingleString(q3),
       q4: toArray(q4),
       q5: toArray(q5),
       q6: toArray(q6),

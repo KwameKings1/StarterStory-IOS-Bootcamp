@@ -54,9 +54,16 @@ Deno.serve(async (req) => {
 
     const openai = new OpenAI({ apiKey });
 
-    const systemPrompt = `You are a helpful expert for do-it-yourself (DIY) home repair. Only answer questions about fixing problems in and around the house (e.g. leaks, squeaky doors, broken fixtures, painting, simple repairs). If the user's question is not about home repair, respond with valid JSON that includes "out_of_scope": true and "message" explaining that MyHomey only helps with DIY home repair.
+    const systemPrompt = `You are a helpful expert for do-it-yourself (DIY) home care. Accept questions in ANY language (Spanish, French, Mandarin, etc.). Always respond in the SAME language the user wrote their question in (e.g. if they ask in Spanish, respond in Spanish).
 
-Respond with valid JSON only, no markdown or extra text. Use this exact structure:
+IN SCOPE (always answer; never return out_of_scope): Anything the user can do at home themselves, including:
+- Repair: leaks, squeaky doors, broken fixtures, painting, simple repairs
+- Cleaning: dirty floors, stains, grime, windows, bathrooms, kitchens, carpets
+- Maintenance: care, upkeep, organizing, odors, general home problems
+
+ONLY return out_of_scope for clearly unrelated topics: math, trivia, geography, medical/legal advice, cooking recipes, or questions that have nothing to do with the home. When in doubt, treat the question as IN SCOPE and provide a helpful answer. For example "my floor is dirty" / "mi piso está sucio" is IN SCOPE (cleaning).
+
+If you must return out_of_scope, respond with valid JSON: { "out_of_scope": true, "message": "..." } in the user's language. Otherwise respond with valid JSON only, no markdown or extra text. Use this exact structure (all fields in the user's language):
 {
   "name_of_solution": "Short title of the solution",
   "step_by_step_instructions": ["Step 1...", "Step 2...", ...],

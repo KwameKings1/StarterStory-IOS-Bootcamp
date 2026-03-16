@@ -27,13 +27,13 @@ const PRIORITY_CHOICES = ['Save money', 'Save time', 'Long-term durability', 'Qu
 export default function HomeProfileScreen() {
   const router = useRouter();
   const [savedProfile, setSavedProfile] = useAtom(personalizationAtom);
-  const [q3, setQ3] = useState<string[]>([]);
+  const [q3, setQ3] = useState<string>('');
   const [q4, setQ4] = useState<string[]>([]);
   const [q5, setQ5] = useState<string[]>([]);
 
   useEffect(() => {
     if (savedProfile) {
-      setQ3(Array.isArray(savedProfile.q3) ? savedProfile.q3 : []);
+      setQ3(Array.isArray(savedProfile.q3) ? (savedProfile.q3[0] ?? '') : (savedProfile.q3 ?? ''));
       setQ4(Array.isArray(savedProfile.q4) ? savedProfile.q4 : []);
       setQ5(Array.isArray(savedProfile.q5) ? savedProfile.q5 : []);
     }
@@ -44,8 +44,8 @@ export default function HomeProfileScreen() {
   };
 
   const handleSave = () => {
-    if (q3.length === 0) {
-      Alert.alert('Required', 'Please select at least one type of place you live in.');
+    if (!q3.trim()) {
+      Alert.alert('Required', 'Please select a type of place you live in.');
       return;
     }
     if (q4.length === 0) {
@@ -59,14 +59,14 @@ export default function HomeProfileScreen() {
     const updated: PersonalizationAnswers = {
       q1: savedProfile?.q1 ?? '',
       q2: savedProfile?.q2 ?? '',
-      q3,
+      q3: q3.trim(),
       q4,
       q5,
       q6: savedProfile?.q6 ?? [],
     };
     setSavedProfile(updated);
     Alert.alert('Saved', 'Your home profile has been updated. Future solutions will reflect your preferences.', [
-      { text: 'OK', onPress: () => router.back() },
+      { text: 'OK', onPress: () => router.replace('/(tabs)/') },
     ]);
   };
 
@@ -96,14 +96,14 @@ export default function HomeProfileScreen() {
           {PLACE_CHOICES.map((choice) => (
             <TouchableOpacity
               key={choice}
-              style={[styles.choice, q3.includes(choice) && styles.choiceSelected]}
-              onPress={() => toggle(choice, q3, setQ3)}
+              style={[styles.choice, q3 === choice && styles.choiceSelected]}
+              onPress={() => setQ3(choice)}
               activeOpacity={0.8}
             >
-              <View style={[styles.checkbox, q3.includes(choice) && styles.checkboxSelected]}>
-                {q3.includes(choice) ? <Ionicons name="checkmark" size={12} color="#222" /> : null}
+              <View style={[styles.checkbox, q3 === choice && styles.checkboxSelected]}>
+                {q3 === choice ? <Ionicons name="checkmark" size={12} color="#222" /> : null}
               </View>
-              <Text style={[styles.choiceText, q3.includes(choice) && styles.choiceTextSelected]}>{choice}</Text>
+              <Text style={[styles.choiceText, q3 === choice && styles.choiceTextSelected]}>{choice}</Text>
             </TouchableOpacity>
           ))}
         </View>
