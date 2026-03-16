@@ -12,6 +12,8 @@ import {
   SafeAreaView,
   Alert,
   Share,
+  Modal,
+  Pressable,
 } from 'react-native';
 import { AppIcon } from '@/components/AppIcon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -35,6 +37,7 @@ export default function HomeScreen() {
   const setPendingImageUri = useSetAtom(pendingImageUriAtom);
   const [input, setInput] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [appMenuVisible, setAppMenuVisible] = useState(false);
 
   const handleTakePhoto = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
@@ -168,7 +171,9 @@ export default function HomeScreen() {
         <View style={styles.container}>
         {/* Header: logo + title + settings */}
         <View style={styles.header}>
-          <AppIcon style={styles.logo} />
+          <TouchableOpacity onPress={() => setAppMenuVisible(true)} activeOpacity={0.8} hitSlop={8}>
+            <AppIcon style={styles.logo} />
+          </TouchableOpacity>
           <Text style={styles.headerTitle}>MyHomey</Text>
           <TouchableOpacity
             onPress={() => router.push('/(tabs)/settings')}
@@ -178,6 +183,41 @@ export default function HomeScreen() {
             <Ionicons name="settings-outline" size={26} color="#111" />
           </TouchableOpacity>
         </View>
+
+        <Modal
+          visible={appMenuVisible}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setAppMenuVisible(false)}
+        >
+          <Pressable style={styles.menuBackdrop} onPress={() => setAppMenuVisible(false)}>
+            <Pressable style={styles.menuCard} onPress={(e) => e.stopPropagation()}>
+              <Text style={styles.menuTitle}>Menu</Text>
+              <TouchableOpacity
+                style={styles.menuItem}
+                activeOpacity={0.7}
+                onPress={() => {
+                  setAppMenuVisible(false);
+                  router.push('/homeprofile');
+                }}
+              >
+                <Text style={styles.menuItemText}>Home Profile</Text>
+                <Ionicons name="chevron-forward" size={20} color="#999" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.menuItem}
+                activeOpacity={0.7}
+                onPress={() => {
+                  setAppMenuVisible(false);
+                  router.push('/archivedprojects');
+                }}
+              >
+                <Text style={styles.menuItemText}>Archived Projects</Text>
+                <Ionicons name="chevron-forward" size={20} color="#999" />
+              </TouchableOpacity>
+            </Pressable>
+          </Pressable>
+        </Modal>
 
         {/* Previous Entries section */}
         <Text style={styles.sectionTitle}>Previous Entries</Text>
@@ -264,6 +304,41 @@ const styles = StyleSheet.create({
   logo: { width: 44, height: 44, borderRadius: 12 },
   headerTitle: { flex: 1, textAlign: 'center', fontSize: 20, fontWeight: '700', color: '#111' },
   settingsButton: { padding: 4 },
+  menuBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'flex-start',
+    paddingTop: 56,
+    paddingHorizontal: 24,
+    alignItems: 'flex-start',
+  },
+  menuCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+    minWidth: 220,
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 8 },
+      android: { elevation: 6 },
+    }),
+  },
+  menuTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#666',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    marginBottom: 4,
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+  },
+  menuItemText: { fontSize: 18, fontWeight: '600', color: '#111' },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',

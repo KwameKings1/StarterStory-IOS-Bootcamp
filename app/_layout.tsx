@@ -64,7 +64,8 @@ export default function RootLayout() {
             <Stack.Screen name="archivedprojects" />
             <Stack.Screen name="archived-detail" />
             <Stack.Screen name="homeprofile" />
-            <Stack.Screen name="legalandsupport" />
+            <Stack.Screen name="legal" />
+            <Stack.Screen name="support" />
             <Stack.Screen name="about" />
             <Stack.Screen name="+not-found" />
           </>

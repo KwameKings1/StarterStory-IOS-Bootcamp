@@ -48,6 +48,14 @@ export default function Settings() {
           <TouchableOpacity
             style={[styles.listItem, listItemShadow]}
             activeOpacity={0.7}
+            onPress={() => router.push('/about')}
+          >
+            <Text style={styles.listItemText}>About</Text>
+            <Ionicons name="chevron-forward" size={20} color="#999" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.listItem, listItemShadow]}
+            activeOpacity={0.7}
             onPress={() => router.push('/account')}
           >
             <Text style={styles.listItemText}>Account</Text>
@@ -56,33 +64,17 @@ export default function Settings() {
           <TouchableOpacity
             style={[styles.listItem, listItemShadow]}
             activeOpacity={0.7}
-            onPress={() => router.push('/homeprofile')}
+            onPress={() => router.push('/legal')}
           >
-            <Text style={styles.listItemText}>Home Profile</Text>
+            <Text style={styles.listItemText}>Legal</Text>
             <Ionicons name="chevron-forward" size={20} color="#999" />
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.listItem, listItemShadow]}
             activeOpacity={0.7}
-            onPress={() => router.push('/archivedprojects')}
+            onPress={() => router.push('/support')}
           >
-            <Text style={styles.listItemText}>Archived Projects</Text>
-            <Ionicons name="chevron-forward" size={20} color="#999" />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.listItem, listItemShadow]}
-            activeOpacity={0.7}
-            onPress={() => router.push('/legalandsupport')}
-          >
-            <Text style={styles.listItemText}>Legal & Support</Text>
-            <Ionicons name="chevron-forward" size={20} color="#999" />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.listItem, listItemShadow]}
-            activeOpacity={0.7}
-            onPress={() => router.push('/about')}
-          >
-            <Text style={styles.listItemText}>About</Text>
+            <Text style={styles.listItemText}>Support</Text>
             <Ionicons name="chevron-forward" size={20} color="#999" />
           </TouchableOpacity>
         </View>

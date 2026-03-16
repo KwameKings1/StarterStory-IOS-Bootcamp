@@ -16,22 +16,17 @@ import { Ionicons } from '@expo/vector-icons';
 const PRIVACY_POLICY_URL = 'https://spangled-soybean-796.notion.site/MyHomey-Privacy-Policy-31a65221a29180d2965decbfaa3695e0';
 const TERMS_OF_SERVICE_URL = 'https://spangled-soybean-796.notion.site/MyHomey-Terms-of-Service-31a65221a29180f8891deff30366ae22';
 const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-const SUPPORT_EMAIL = 'kings@ayanode.com';
 
 const listItemShadow = Platform.select({
   ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 4 },
   android: { elevation: 2 },
 });
 
-export default function LegalAndSupport() {
+export default function Legal() {
   const router = useRouter();
 
   const openLink = (url: string) => {
     Linking.openURL(url).catch(() => {});
-  };
-
-  const openEmail = () => {
-    Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => {});
   };
 
   return (
@@ -40,7 +35,7 @@ export default function LegalAndSupport() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton} hitSlop={12}>
           <Ionicons name="arrow-back" size={24} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.navTitle}>Legal & Support</Text>
+        <Text style={styles.navTitle}>Legal</Text>
         <View style={styles.navSpacer} />
       </View>
 
@@ -52,7 +47,7 @@ export default function LegalAndSupport() {
           <TouchableOpacity onPress={() => router.replace('/(tabs)')} activeOpacity={0.8}>
             <AppIcon style={styles.accountIcon} />
           </TouchableOpacity>
-          <Text style={styles.sectionSubtitle}>Legal documents and support</Text>
+          <Text style={styles.sectionSubtitle}>Legal documents</Text>
         </View>
 
         <View style={styles.listBlock}>
@@ -80,17 +75,7 @@ export default function LegalAndSupport() {
             <Text style={styles.listItemText}>EULA</Text>
             <Ionicons name="chevron-forward" size={20} color="#999" />
           </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.listItem, listItemShadow]}
-            onPress={openEmail}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.listItemText}>Contact Support</Text>
-            <Ionicons name="chevron-forward" size={20} color="#999" />
-          </TouchableOpacity>
         </View>
-
-        <Text style={styles.supportHint}>Contact us at {SUPPORT_EMAIL}</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -126,5 +111,4 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   listItemText: { fontSize: 16, fontWeight: '600', color: '#111' },
-  supportHint: { fontSize: 14, color: '#666', textAlign: 'center' },
 });
