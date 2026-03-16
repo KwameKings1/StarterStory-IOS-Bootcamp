@@ -166,9 +166,10 @@ export default function HomeScreen() {
     >
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.container}>
-        {/* Header: logo + settings */}
+        {/* Header: logo + title + settings */}
         <View style={styles.header}>
           <AppIcon style={styles.logo} />
+          <Text style={styles.headerTitle}>MyHomey</Text>
           <TouchableOpacity
             onPress={() => router.push('/(tabs)/settings')}
             hitSlop={12}
@@ -254,11 +255,13 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   logo: { width: 44, height: 44, borderRadius: 12 },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 20, fontWeight: '700', color: '#111' },
   settingsButton: { padding: 4 },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
     color: '#666',
+    marginTop: 10,
     marginBottom: 12,
     paddingHorizontal: 24,
   },
