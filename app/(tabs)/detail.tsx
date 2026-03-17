@@ -93,7 +93,7 @@ export default function Detail() {
 
       {archived === '1' && (
         <TouchableOpacity style={styles.button} onPress={restoreFromArchive} activeOpacity={0.8}>
-          <Text style={styles.buttonText}>Restore to Previous Entries</Text>
+          <Text style={styles.buttonText}>Restore to Previous Projects</Text>
         </TouchableOpacity>
       )}
 

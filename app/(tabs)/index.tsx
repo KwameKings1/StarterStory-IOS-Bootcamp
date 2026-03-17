@@ -64,6 +64,18 @@ export default function HomeScreen() {
   const [input, setInput] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [appMenuVisible, setAppMenuVisible] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredSessions = React.useMemo(() => {
+    if (!searchQuery.trim()) return sessions;
+    const q = searchQuery.toLowerCase().trim();
+    return (Array.isArray(sessions) ? sessions : []).filter(
+      (s: Session) =>
+        (s.title?.toLowerCase().includes(q)) ||
+        (s.summary?.toLowerCase().includes(q)) ||
+        (s.date?.toLowerCase().includes(q))
+    );
+  }, [sessions, searchQuery]);
 
   const handleTakePhoto = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
@@ -249,10 +261,26 @@ export default function HomeScreen() {
           </Pressable>
         </Modal>
 
-        {/* Previous Entries section */}
-        <Text style={styles.sectionTitle}>Previous Entries</Text>
+        {/* Previous Projects section */}
+        <Text style={styles.sectionTitle}>Previous Projects</Text>
+        <View style={styles.searchBarWrap}>
+          <Ionicons name="search" size={20} color="#999" style={styles.searchIcon} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search projects..."
+            placeholderTextColor="#999"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            returnKeyType="search"
+          />
+          {searchQuery.length > 0 ? (
+            <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={8} style={styles.searchClear}>
+              <Ionicons name="close-circle" size={20} color="#999" />
+            </TouchableOpacity>
+          ) : null}
+        </View>
         <FlatList
-          data={sessions}
+          data={filteredSessions}
           keyExtractor={(item: Session) => item.id}
           renderItem={({ item }) => (
             <Swipeable renderRightActions={() => renderRightActions(item)}>
@@ -277,7 +305,9 @@ export default function HomeScreen() {
             </Swipeable>
           )}
           ListEmptyComponent={
-            <Text style={styles.emptyText}>No previous entries</Text>
+            <Text style={styles.emptyText}>
+              {searchQuery.trim() ? `No results for "${searchQuery.trim()}"` : 'No previous projects'}
+            </Text>
           }
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
@@ -377,6 +407,24 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     paddingHorizontal: 24,
   },
+  searchBarWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#e5e5e5',
+    borderRadius: 10,
+    marginHorizontal: 24,
+    marginBottom: 20,
+    paddingHorizontal: 12,
+  },
+  searchIcon: { marginRight: 8 },
+  searchInput: {
+    flex: 1,
+    fontSize: 16,
+    color: '#111',
+    paddingVertical: 12,
+    paddingRight: 8,
+  },
+  searchClear: { padding: 4 },
   listContent: { paddingHorizontal: 24, paddingBottom: 24 },
   entryItem: {
     flexDirection: 'row',
@@ -424,9 +472,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#000',
-    paddingVertical: 50,
-    paddingHorizontal: 40,
-    paddingBottom: 58,
+    paddingVertical: 36,
+    paddingHorizontal: 28,
+    paddingBottom: 44,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     gap: 10,
@@ -434,16 +482,16 @@ const styles = StyleSheet.create({
   textInput: {
     flex: 1,
     color: '#fff',
-    fontSize: 28,
-    paddingVertical: 22,
+    fontSize: 22,
+    paddingVertical: 16,
     paddingHorizontal: 0,
-    maxHeight: 200,
+    maxHeight: 160,
   },
   mediaButton: { padding: 8 },
   sendButton: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     borderWidth: 2,
     borderColor: 'rgba(255,255,255,0.6)',
     alignItems: 'center',

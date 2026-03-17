@@ -87,7 +87,7 @@ export default function ArchivedDetail() {
         </View>
 
         <TouchableOpacity style={styles.button} onPress={restoreFromArchive} activeOpacity={0.8}>
-          <Text style={styles.buttonText}>Restore to Previous Entries</Text>
+          <Text style={styles.buttonText}>Restore to Previous Projects</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

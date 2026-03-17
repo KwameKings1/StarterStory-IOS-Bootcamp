@@ -48,14 +48,6 @@ export default function Settings() {
           <TouchableOpacity
             style={[styles.listItem, listItemShadow]}
             activeOpacity={0.7}
-            onPress={() => router.push('/about')}
-          >
-            <Text style={styles.listItemText}>About</Text>
-            <Ionicons name="chevron-forward" size={20} color="#999" />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.listItem, listItemShadow]}
-            activeOpacity={0.7}
             onPress={() => router.push('/account')}
           >
             <Text style={styles.listItemText}>Account</Text>
@@ -75,6 +67,14 @@ export default function Settings() {
             onPress={() => router.push('/support')}
           >
             <Text style={styles.listItemText}>Support</Text>
+            <Ionicons name="chevron-forward" size={20} color="#999" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.listItem, listItemShadow]}
+            activeOpacity={0.7}
+            onPress={() => router.push('/about')}
+          >
+            <Text style={styles.listItemText}>About</Text>
             <Ionicons name="chevron-forward" size={20} color="#999" />
           </TouchableOpacity>
         </View>

@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
   FlatList,
   TouchableOpacity,
+  TextInput,
   StyleSheet,
   SafeAreaView,
 } from 'react-native';
@@ -16,6 +17,18 @@ import { Ionicons } from '@expo/vector-icons';
 export default function ArchivedProjectsScreen() {
   const router = useRouter();
   const [archivedSessions] = useAtom(archivedSessionsAtom);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredSessions = useMemo(() => {
+    if (!searchQuery.trim()) return archivedSessions;
+    const q = searchQuery.toLowerCase().trim();
+    return archivedSessions.filter(
+      (s: Session) =>
+        (s.title?.toLowerCase().includes(q)) ||
+        (s.summary?.toLowerCase().includes(q)) ||
+        (s.date?.toLowerCase().includes(q))
+    );
+  }, [archivedSessions, searchQuery]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -34,9 +47,25 @@ export default function ArchivedProjectsScreen() {
         <Text style={styles.sectionSubtitle}>Your archived repair entries</Text>
       </View>
 
-      <Text style={styles.sectionTitle}>Archived entries</Text>
+      <Text style={styles.sectionTitle}>Archived Projects</Text>
+      <View style={styles.searchBarWrap}>
+        <Ionicons name="search" size={20} color="#999" style={styles.searchIcon} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search archived projects..."
+          placeholderTextColor="#999"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          returnKeyType="search"
+        />
+        {searchQuery.length > 0 ? (
+          <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={8} style={styles.searchClear}>
+            <Ionicons name="close-circle" size={20} color="#999" />
+          </TouchableOpacity>
+        ) : null}
+      </View>
       <FlatList
-        data={archivedSessions}
+        data={filteredSessions}
         keyExtractor={(item: Session) => item.id}
         renderItem={({ item }) => (
           <TouchableOpacity
@@ -59,7 +88,9 @@ export default function ArchivedProjectsScreen() {
           </TouchableOpacity>
         )}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>No archived entries</Text>
+          <Text style={styles.emptyText}>
+            {searchQuery.trim() ? `No results for "${searchQuery.trim()}"` : 'No archived projects'}
+          </Text>
         }
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
@@ -93,6 +124,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 16,
   },
+  searchBarWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#e5e5e5',
+    borderRadius: 10,
+    marginHorizontal: 24,
+    marginBottom: 20,
+    paddingHorizontal: 12,
+  },
+  searchIcon: { marginRight: 8 },
+  searchInput: {
+    flex: 1,
+    fontSize: 16,
+    color: '#111',
+    paddingVertical: 12,
+    paddingRight: 8,
+  },
+  searchClear: { padding: 4 },
   listContent: { paddingHorizontal: 24, paddingBottom: 24 },
   entryItem: {
     flexDirection: 'row',
