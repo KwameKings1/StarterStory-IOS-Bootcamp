@@ -66,7 +66,7 @@ export default function HomeProfileScreen() {
     };
     setSavedProfile(updated);
     Alert.alert('Saved', 'Your home profile has been updated. Future solutions will reflect your preferences.', [
-      { text: 'OK', onPress: () => router.replace('/(tabs)/') },
+      { text: 'OK', onPress: () => router.replace('/(tabs)') },
     ]);
   };
 
